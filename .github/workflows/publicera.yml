@@ -1,0 +1,25 @@
+# Publicerar prototypen på Antrops gemensamma Vercel vid varje push till main (huvudlänken)
+# och till grenar som heter preview-… eller variant-… (egen förhandslänk). Andra grenar byggs
+# inte, eftersom varje bygge kostar.
+#
+# Arbetet görs av ett gemensamt workflow i antrop-ab/.github, med organisationens Vercel-token.
+# Ingen behöver logga in i Vercel eller koppla Vercel till repot. Vill du publicera till ditt
+# eget Vercel: lägg din egen token som hemligheten VERCEL_TOKEN i repot, den går före.
+# Länken syns som statusen "Vercel" på commiten, och npm run ship skriver ut den.
+name: publicera
+
+on:
+  push:
+    branches: [main, 'preview-**', 'variant-**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  statuses: write
+
+jobs:
+  publicera:
+    # Mallen själv publiceras inte, bara prototyper som skapats från den.
+    if: github.repository != 'antrop-ab/antrop-prototype-template'
+    uses: antrop-ab/.github/.github/workflows/vercel.yml@main
+    secrets: inherit

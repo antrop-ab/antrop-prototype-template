@@ -52,7 +52,7 @@ Claude visar prototypen i en förhandsvisning bredvid chatten. Säg vad du vill 
 
 ## Dela med kunden
 
-Säg *"publicera"*. Claude sparar, laddar upp till GitHub och publicerar på Vercel. Du får en länk, till exempel `fjallbanken-lan.vercel.app`, som uppdateras varje gång du publicerar.
+Säg *"publicera"*. Claude sparar, laddar upp till GitHub och publicerar på Vercel. Du får en länk, till exempel `fjallbanken-lan.antrop.app`, som uppdateras varje gång du publicerar.
 
 - **Varianter:** *"Gör en variant B och publicera den separat."* Varianten får en egen länk.
 - **På telefonen:** öppna länken och välj *Lägg till på hemskärmen*. Då öppnas prototypen i helskärm, som en app.
