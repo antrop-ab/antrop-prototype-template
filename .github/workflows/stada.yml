@@ -1,0 +1,17 @@
+# Städar efter en gren när den raderas (repot tar bort grenen när dess pull request mergas):
+# grenens förhandsbyggen på Vercel och, om repot har en Neon-databas (repovariabeln
+# NEON_PROJECT_ID och hemligheten NEON_API_KEY), Neon-branchen preview/<gren>.
+# Arbetet görs av det gemensamma workflowet i antrop-ab/.github. Produktion rörs aldrig.
+name: stada
+
+on:
+  delete:
+
+permissions:
+  contents: read
+
+jobs:
+  stada:
+    if: github.repository != 'antrop-ab/antrop-prototype-template'
+    uses: antrop-ab/.github/.github/workflows/stada.yml@main
+    secrets: inherit
