@@ -5,7 +5,7 @@
 `npm run ship` ger en länk på Vercel. Huvudlänken (`<namn>.antrop.app`) uppdateras vid varje publicering från `main`. En branch vars namn börjar med `variant-` eller `preview-` ger en egen förhandsvisningslänk (`<namn>-preview-<gren>.antrop.app`), bra för att visa varianter A och B. Andra grenar byggs inte, för att spara byggkostnad (grenlistan i `.github/workflows/publicera.yml`).
 
 - Länken är öppen för den som har den, men indexeras inte av sökmotorer.
-- **Förhandsvisningar och produktion skyddas lika.** Både `<namn>.antrop.app` och förhandslänkarna (`<namn>-preview-<gren>.antrop.app`) är öppna för den som har länken, eller bakom samma lösenord med `npm run losenord` (gäller från nästa publicering). Kontrollera med `curl -sI <länk>` att svaret är 401. Bara Vercels egna `*.vercel.app`-adresser kräver inloggning på Vercel.
+- **Förhandsvisningar och produktion skyddas lika.** Både `<namn>.antrop.app` och förhandslänkarna (`<namn>-preview-<gren>.antrop.app`) är öppna för den som har länken, eller bakom samma lösenord med `npm run losenord` (gäller från nästa publicering). Kontrollera med `curl -sI <länk>` att svaret är 401. Ingen behöver ett Vercel-konto.
 - **Kommentarer från kunden:** Vercels verktygsrad på förhandsvisningar låter inloggade kommentera direkt på sidan. Kommentarerna syns på vercel.com och kan läsas av Claude via Vercel-MCP:n.
 
 ## På telefonen
