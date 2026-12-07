@@ -1,16 +1,20 @@
 #!/usr/bin/env node
-// Kopplar en Neon-databas till prototypen: lägger adressen som DATABASE_URL på
-// Vercel (produktion, förhandsvisning och lokalt) och hämtar den till .env.local.
+// Kopplar en Neon-databas till prototypen, utan inloggning på Vercel:
+// adressen sparas som repots hemlighet ENV_DATABASE_URL (publiceringen gör den till DATABASE_URL
+// på Vercel) och som DATABASE_URL i .env.local för npm run dev.
 //
-//   printf '%s' "postgresql://..." | npm run db:connect
+//   printf '%s' "postgresql://..." | npm run db:connect              produktion och förhandslänkar
+//   printf '%s' "postgresql://..." | npm run db:connect -- --preview  bara förhandslänkar (dev-gren)
+//   printf '%s' "postgresql://..." | npm run db:connect -- --lokalt   bara .env.local
 //
-// Adressen läses från stdin, så att den inte hamnar i kommandoraden, i koden
-// eller i git. Använd den poolade adressen (värdnamnet innehåller "-pooler").
-// Vercel är källan: `npm run env` och `npm run dev` skriver över .env.local
-// med det som ligger där, så en adress som bara finns lokalt försvinner.
+// Adressen läses från stdin, så att den inte hamnar i kommandoraden, i koden eller i git.
+// Använd den poolade adressen (värdnamnet innehåller "-pooler").
 
-import { readFileSync } from "node:fs";
-import { linkedProject, say, step, vercel, vercelExec } from "./lib/util.mjs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { cleanGhEnv, repoSlug, run, say, step } from "./lib/util.mjs";
+
+const preview = process.argv.includes("--preview");
+const localOnly = process.argv.includes("--lokalt");
 
 if (process.stdin.isTTY) {
   say("Skicka databasens adress via stdin:");
@@ -34,26 +38,27 @@ if (!host.includes("-pooler")) {
   say("Obs: adressen är inte poolad. På Vercel fungerar den poolade (-pooler i värdnamnet) bäst.");
 }
 
-if (!linkedProject()) {
-  say("Prototypen är inte kopplad till Vercel än. Kör npm run vercel:link och sedan det här igen.");
-  process.exit(2);
-}
-
-step("Lägger DATABASE_URL på Vercel");
-// Känsliga variabler går inte att använda lokalt, så utvecklingsmiljön får en vanlig.
-// --yes: förhandsvisningen ska gälla alla brancher, utan att CLI:n frågar efter en.
-for (const [environment, extra] of [
-  ["production,preview", []],
-  ["development", ["--no-sensitive"]],
-]) {
-  const out = vercel(["env", "add", "DATABASE_URL", "--environment", environment, "--force", "--yes", ...extra], { input: url });
-  if (out === null) {
-    say(`Kunde inte lägga DATABASE_URL i ${environment}. Kör npx vercel@latest whoami för att se om du är inloggad.`);
+if (!localOnly) {
+  const slug = repoSlug();
+  if (!slug) {
+    say("Prototypen har inget repo på GitHub än. Kör npm run ship en gång (eller lägg till --lokalt).");
+    process.exit(2);
+  }
+  const name = preview ? "PREVIEW_ENV_DATABASE_URL" : "ENV_DATABASE_URL";
+  step(`Sparar adressen som hemligheten ${name} i ${slug}`);
+  if (run("gh", ["secret", "set", name, "-R", slug], { input: url, env: cleanGhEnv() }) === null) {
+    say("Kunde inte spara hemligheten. Kör gh auth status och kolla att du får skriva i repot.");
     process.exit(1);
   }
-  say(`  ${environment}: ok`);
+  say(preview ? "  Förhandslänkar använder den från nästa publicering." : "  Publicerade versioner använder den från nästa publicering.");
 }
 
-step("Hämtar nycklarna till .env.local");
-if (!vercelExec(["env", "pull", ".env.local", "--yes"])) process.exit(1);
-say("\nKlart. Databasen finns nu lokalt och på Vercel. Nästa publicering använder den.");
+// Lokalt: den som kopplas för förhandslänkar (dev) är den som passar npm run dev bäst.
+if (preview || localOnly || !existsSync(".env.local") || !/^DATABASE_URL=/m.test(readFileSync(".env.local", "utf8"))) {
+  step("Lägger DATABASE_URL i .env.local");
+  const file = existsSync(".env.local") ? readFileSync(".env.local", "utf8") : "";
+  const line = `DATABASE_URL=${JSON.stringify(url)}`;
+  const next = /^DATABASE_URL=.*$/m.test(file) ? file.replace(/^DATABASE_URL=.*$/m, line) : `${file}${file && !file.endsWith("\n") ? "\n" : ""}${line}\n`;
+  writeFileSync(".env.local", next, { mode: 0o600 });
+}
+say("\nKlart.");

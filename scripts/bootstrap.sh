@@ -10,15 +10,15 @@
 # över. Det Antroparen själv gör:
 #   - skriver sitt datorlösenord för Homebrew, eller klickar Installera i rutan
 #     för Apples utvecklarverktyg (ger git) om Homebrew hoppas över
-#   - godkänner GitHub, och Vercel om hen vill dela, i webbläsaren
+#   - godkänner GitHub i webbläsaren (Vercel behövs inte: prototyper publiceras på Antrops gemensamma Vercel)
 #
 # Val (skrivs efter `| bash -s --`):
 #   --name <namn>   prototypens namn, blir både repo och mapp (annars frågar skriptet)
 #   --dir <mapp>    var prototypen hamnar (standard: ~/Documents)
 #   --here          lägg prototypen i mappen du står i (den måste vara tom)
 #   --no-project    bara verktyg och inloggning, ingen prototyp
-#   --vercel        koppla till Vercel på slutet utan att fråga
-#   --no-vercel     hoppa över Vercel
+#   --vercel        koppla även till ett eget Vercel-konto (bara för riktig AI lokalt)
+#   --no-vercel     hoppa över Vercel (standard)
 #   --no-brew       hoppa över Homebrew
 #
 # Körs skriptet utan terminal (till exempel av en kodagent) frågar det ingenting.
@@ -37,7 +37,7 @@ NAME=""
 PARENT="$HOME/Documents"
 HERE=0
 PROJECT=1
-VERCEL="ask"
+VERCEL="no"
 BREW_WANTED="ask"
 
 while [ $# -gt 0 ]; do
@@ -159,7 +159,7 @@ npm run setup || fail "npm run setup stötte på problem." "Öppna mappen i Clau
 
 # 7. Vercel -------------------------------------------------------------------
 
-step "Vercel: publicering och AI (valfritt)"
+step "Vercel (behövs inte, publiceringen sker via GitHub)"
 if [ "$VERCEL" = "ask" ]; then
   if yes_answer "$(ask "Koppla till Vercel nu? Då kan Claude publicera länkar och använda AI direkt. [J/n]:" "j")"; then VERCEL="yes"; else VERCEL="no"; fi
 fi
@@ -174,7 +174,7 @@ elif [ "$VERCEL" = "yes" ]; then
   npm run vercel:link </dev/tty || info "Kopplingen blev inte klar. Claude kan göra den senare med npm run vercel:link."
   ok "Kopplad. Säg \"publicera\" till Claude när du vill ha en länk att dela."
 fi
-[ "$VERCEL" = "no" ] && info "Hoppade över. Claude hjälper dig första gången du vill publicera."
+[ "$VERCEL" = "no" ] && info "Behövs inte: prototypen publiceras på Antrops gemensamma Vercel när du säger publicera."
 
 # Klart -----------------------------------------------------------------------
 

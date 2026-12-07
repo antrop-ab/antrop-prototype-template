@@ -18,7 +18,7 @@ En mall för Antropare som vill bygga klickbara prototyper i kod i sina kundproj
 - **Kundens utseende på fem minuter.** Ett kommando byter färger, typsnitt och hörnradie, i både ljust och mörkt läge, med kontrollerad kontrast.
 - **Claude kan designsystemet.** shadcn:s MCP-server och skill, designskills (impeccable, Emil Kowalskis skills för rörelse, Vercels gränssnittsregler), Figma och Mobbin för referenser från riktiga appar.
 - **Redo för AI.** AI SDK, AI Elements och Vercel AI Gateway. Inga API-nycklar att hantera.
-- **Publicera med ett ord.** Claude sparar, laddar upp till GitHub och publicerar på Vercel. Nycklar och miljövariabler ligger på Vercel.
+- **Publicera med ett ord.** Claude sparar, laddar upp till GitHub och publicerar på `<namn>.antrop.app`, med lösenord om du vill. Ingen behöver logga in i Vercel: nycklar ligger som hemligheter i repot.
 - **Alltid senaste versionen.** Setup och `npm run update` hämtar senaste shadcn-komponenterna och skills, utan att skriva över det du anpassat.
 - **Lär sig av er.** Det som krånglar skrivs ned och kan skickas till mallens repo med ett kommando.
 
@@ -32,9 +32,9 @@ En mall för Antropare som vill bygga klickbara prototyper i kod i sina kundproj
 curl -fsSL https://raw.githubusercontent.com/antrop-ab/antrop-prototype-template/main/scripts/bootstrap.sh | bash
 ```
 
-Skriptet installerar det som saknas (Homebrew, git, Node, GitHub CLI), loggar in dig på GitHub, skapar din prototyp som ett privat repo i `antrop-ab`, installerar allt och kopplar till Vercel om du vill. Öppna sedan mappen i Claude-appen, fliken *Code*. Mer i [docs/kom-igang.md](docs/kom-igang.md). Verktygen och inloggningen sköts av [antrop-setup](https://github.com/antrop-ab/antrop-setup), som är gemensamt för Antrops mallar.
+Skriptet installerar det som saknas (Homebrew, git, Node, GitHub CLI), loggar in dig på GitHub, skapar din prototyp som ett privat repo i `antrop-ab`, och installerar allt. Öppna sedan mappen i Claude-appen, fliken *Code*. Mer i [docs/kom-igang.md](docs/kom-igang.md). Verktygen och inloggningen sköts av [antrop-setup](https://github.com/antrop-ab/antrop-setup), som är gemensamt för Antrops mallar.
 
-Du behöver: ett GitHub-konto som är medlem i [antrop-ab](https://github.com/antrop-ab), ett Claude-konto och gärna ett Vercel-konto (logga in med GitHub).
+Du behöver: ett GitHub-konto som är medlem i [antrop-ab](https://github.com/antrop-ab) och ett Claude-konto. Inget Vercel-konto behövs: prototyper publiceras på Antrops gemensamma Vercel.
 
 ### Via Claude
 

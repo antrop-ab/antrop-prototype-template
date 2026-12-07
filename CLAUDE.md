@@ -154,7 +154,7 @@ Det här är inte den Next.js du känner från träningen. API:er och konvention
 
 ### Databas och backend
 
-När prototypen ska spara på riktigt (flera användare, inloggning, data som finns kvar): fråga Antroparen först, och läs sedan `references/backend.md`. Mallen använder **Neon** (Postgres), med Neons plugin för MCP och skills. Claude skapar databasen i EU, kopplar den till Vercel med `npm run db:connect` och sparar schemat som SQL-filer i `db/`. Ingen nyckel skrivs i koden eller i chatten.
+När prototypen ska spara på riktigt (flera användare, inloggning, data som finns kvar): fråga Antroparen först, och läs sedan `references/backend.md`. Mallen använder **Neon** (Postgres), med Neons plugin för MCP och skills. Claude skapar databasen i EU, kopplar den med `npm run db:connect` och sparar schemat som SQL-filer i `db/`. Ingen nyckel skrivs i koden eller i chatten.
 
 ### Insiktsdashboards
 
@@ -197,17 +197,20 @@ Rör ändringen databasen, inloggningen eller ett API: kör också **`security-r
 
 ## Publicera: "bygg prototypen"
 
-När Antroparen säger *bygg*, *publicera*, *dela* eller *skicka länken*: granska koden om den ändrats (se "Kodgranskning") och kör `npm run ship -- "<vad som ändrats>"`. Skriptet kontrollerar koden, sparar (commit), laddar upp (push) och väntar in länken. Första gången skapas ett privat repo i `antrop-ab`. Själva publiceringen gör GitHub Actions (`.github/workflows/publicera.yml`, som anropar det gemensamma workflowet i `antrop-ab/.github`) till Antrops gemensamma Vercel, med organisationens token: ingen behöver logga in i Vercel, och Vercel-projektet skapas av sig självt. Länken syns också som statusen "Vercel" på commiten. Ge Antroparen länken.
+När Antroparen säger *bygg*, *publicera*, *dela* eller *skicka länken*: granska koden om den ändrats (se "Kodgranskning") och kör `npm run ship -- "<vad som ändrats>"`. Skriptet kontrollerar koden, sparar (commit), laddar upp (push) och väntar in länken. Första gången skapas ett privat repo i `antrop-ab`. Publiceringen görs av GitHub Actions (`publicera.yml`) till Antrops gemensamma Vercel: ingen behöver logga in i Vercel. Ge Antroparen länken.
 
-- **Adressen kunden ser** blir `<namn>.antrop.app`, där namnet är repots utan `-prototyp`. Fråga Antroparen före första publiceringen vad kunden ska se, ett kort namn utan kundens interna projektkoder (till exempel `helsingborg`). Sätt det med `gh variable set SITE_NAME -b <namn> -R antrop-ab/<repo>`. En `preview-x`-gren blir `<namn>-preview-x.antrop.app`. Ett namn som ett annat repo redan använder stoppas, och hela adressen får vara högst 64 tecken.
-- Förklara git med vardagsord: en *commit* är en sparpunkt, en *push* laddar upp. Föreslå en sparpunkt när något fungerar.
-- **Byggen kostar pengar.** Bara `main` och grenar som börjar med `variant-` eller `preview-` byggs på Vercel (grenlistan i `publicera.yml`, ta inte bort spärren). Testa lokalt tills en omgång är klar och publicera en gång i slutet, inte efter varje ändring.
-- **Städning:** en gren tas bort när dess pull request mergas, och `.github/workflows/stada.yml` tar då bort grenens förhandsbyggen på Vercel och Neon-branchen `preview/<gren>`. Dev-, test- och produktionsmiljö med Neon-grenar, Neons CPU-timmar och vad som inte städas av sig självt: skillen `antrop-publicera` i antrop-toolbox.
-- **Grenar:** utan riktiga användare jobbar du mot `main`. Med riktiga användare eller kund som testar: ändra på en `preview-`-gren och merga när den är godkänd. En `variant-`-gren ger en egen länk för att jämföra. Föreslå att en gren tas bort när den är mergad.
-- **Förhandslänkar kräver inloggning på Vercel, produktionslänken är öppen.** Ska kunden se en ändring: merga till `main` när Antroparen godkänt. Skydd, byggkö och lagringstid: `references/presenting.md`.
-- **Misslyckas publiceringen i Actions:** läs loggen (länken i statusen "Vercel"). Saknas `VERCEL_TOKEN` (då postar Actions ingen status) faller skriptet tillbaka på att publicera från datorn, och då behöver Antroparen vara inloggad (`npx vercel login`). Ett eget Vercel: lägg en egen `VERCEL_TOKEN` som hemlighet i repot, den går före organisationens.
-- **Ett repo som inte skapades från mallen** publiceras på samma sätt med tre filer: `publicera.yml` och `stada.yml` ovan, och `"git": { "deploymentEnabled": false }` i `vercel.json`.
-- **Miljövariabler** läggs på Vercel, aldrig i koden: `npx vercel@latest env add NAMN`, sedan `npm run env`.
+**Före första publiceringen**, fråga i samma meddelande:
+
+1. **Vad ska kunden se i adressen?** Ett kort namn utan kundens interna projektkoder, till exempel `helsingborg` → `helsingborg.antrop.app`. Sätt det: `gh variable set SITE_NAME -b <namn> -R antrop-ab/<repo>`.
+2. **Ska prototypen ha lösenord?** Rekommendera ja när den ska till en kund. `npm run losenord` skapar ett lätt lösenord (fyra ord och ett tal), sparar det i repot och skriver ut det. Ge det till Antroparen att skicka till kunden, gärna i ett annat meddelande än länken. `npm run losenord -- --av` tar bort skyddet.
+
+Resten, som skillen `antrop-publicera` (antrop-toolbox) beskriver närmare:
+
+- Förklara git med vardagsord: en *commit* är en sparpunkt, en *push* laddar upp.
+- **Byggen kostar pengar.** Bara `main`, `preview-*` och `variant-*` byggs. Testa lokalt tills en omgång är klar och publicera en gång i slutet. Med riktiga användare: ändra på en `preview-`-gren och merga när den är godkänd. Förhandslänkar kräver inloggning på Vercel, produktionslänken är öppen (eller bakom lösenordet).
+- **Nycklar och databasadresser** läggs som hemligheter i repot med prefixet `ENV_` (`gh secret set ENV_NAMN -R antrop-ab/<repo>`), aldrig i koden. Databasen kopplas med `npm run db:connect`, som gör det åt dig.
+- **Städning:** en gren tas bort när dess pull request mergas, och `stada.yml` tar då bort grenens förhandsbyggen och Neon-branchen `preview/<gren>`.
+- **Misslyckas publiceringen:** läs loggen bakom statusen "Vercel" på commiten, eller i fliken Actions.
 - Kör aldrig `git push --force` och radera inga brancher utan att Antroparen uttryckligen bett om det.
 
 ### Konfidentialitet: viktigt
@@ -218,7 +221,7 @@ GitHub och Vercel ligger utanför kundens infrastruktur. **Stanna och fråga** i
 - interna system, API-adresser, nycklar och lösenord
 - underlag märkta som interna eller konfidentiella, eller som kunden inte godkänt att dela
 
-Föreslå alltid alternativet: påhittad exempeldata eller en generell beskrivning. Publicerade prototyper indexeras inte av sökmotorer, men länken är öppen för den som har den. Skydd med lösenord: Settings → Deployment Protection på vercel.com. Tumregel: *är du osäker, fråga.*
+Föreslå alltid alternativet: påhittad exempeldata eller en generell beskrivning. Publicerade prototyper indexeras inte av sökmotorer, men länken är öppen för den som har den. Skydd med lösenord: `npm run losenord`. Tumregel: *är du osäker, fråga.*
 
 ## Plugins och verktyg
 
@@ -248,8 +251,9 @@ Påminn Antroparen första gången du skriver i filen och när ni avslutar: *"Ja
 | `npm run theme -- --primary "#hex"` | Byter till kundens tema (också `--font`, `--radius`, `--neutral`, `--show`, `--reset`) |
 | `npm run update` | Uppdaterar paket, komponenter och skills säkert (`--check` visar bara) |
 | `npm run ship -- "meddelande"` | Kontrollerar koden och flödena, sparar, laddar upp och publicerar. Skriver ut länken |
-| `npm run vercel:link` / `npm run env` | Kopplar till Vercel / hämtar nycklar till `.env.local` |
-| `npm run db:connect` | Lägger en Neon-databas som `DATABASE_URL` på Vercel och lokalt (adressen via stdin) |
+| `npm run losenord` | Lösenordsskydd för den publicerade prototypen (`-- --av` tar bort det) |
+| `npm run vercel:link` / `npm run env` | Bara för den som har ett eget Vercel-konto med prototypen: hämtar AI-nyckeln till `.env.local` för riktig AI lokalt |
+| `npm run db:connect` | Kopplar en Neon-databas: hemlighet i repot och `.env.local` (adressen via stdin, `-- --preview` för dev-grenen) |
 | `npm run db:migrate` | Kör SQL-filerna i `db/` mot databasen över HTTPS (`-- seed` för exempeldata) |
 | `npm run screenshots -- / "Knapptext"` | Skärmdumpar av ett flöde till presentationer (`--desktop`, `--dark`, `--full`, `--safari`) |
 | `npm run verify` | Spelar upp kärnflödena i `flows.json` och säger vad som fungerar och vad som inte är kontrollerat (`--full` för skarp nivå) |

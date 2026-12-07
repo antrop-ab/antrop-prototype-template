@@ -8,7 +8,6 @@ Den här guiden är för dig som inte har kodat så mycket. Du behöver inte fö
 |---|---|---|
 | **Claude-appen** | Här jobbar du med Claude, fliken *Code* | [claude.com/download](https://claude.com/download) |
 | **GitHub-konto** i `antrop-ab` | Mallen och dina prototyper ligger där | [github.com/signup](https://github.com/signup), be sedan någon på Antrop bjuda in dig till [antrop-ab](https://github.com/antrop-ab) |
-| **Vercel-konto** | Länkar att dela och AI-funktioner | [vercel.com/signup](https://vercel.com/signup), välj *Continue with GitHub* |
 | **Figma** (valfritt) | Om Claude ska läsa dina skisser | Du loggar in första gången Claude behöver det |
 
 ## Snabbast på Mac: ett kommando
@@ -24,7 +23,6 @@ Det här gör du själv under tiden:
 1. **Homebrew eller inte.** Är ditt konto administratör frågar skriptet om det ska installera Homebrew. Svara ja och skriv ditt datorlösenord (det syns inte medan du skriver). Saknar du administratörsbehörighet hoppas Homebrew över och allt annat fungerar ändå. Då kan en ruta om utvecklarverktyg dyka upp: klicka *Installera* (ger git, tar 5 till 15 minuter).
 2. **Logga in på GitHub.** Webbläsaren öppnas och koden i Terminal är redan kopierad. Klistra in och klicka *Authorize*.
 3. **Döp prototypen**, gärna efter kund och ämne, till exempel `forsakring-skadeanmalan`. Den hamnar i `Dokument/` och som ett privat repo i `antrop-ab`.
-4. **Koppla till Vercel.** Svara ja och logga in med GitHub i webbläsaren. Då kan Claude publicera och använda AI direkt.
 
 Öppna sedan Claude-appen, fliken *Code*, starta en ny chatt och välj mappen. Frågar Claude om du litar på mappen: svara ja, annars laddas inte mallens inställningar. Klart.
 

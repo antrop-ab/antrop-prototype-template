@@ -5,7 +5,7 @@
 //   npm run ship
 //   npm run ship -- "Lägg till betalsidan"      eget meddelande för sparpunkten
 //   npm run ship -- --no-check                  hoppa över typkontrollen och flödena
-//   npm run ship -- --template                  bara för mallens förvaltare: publicera mallen själv
+//   npm run ship -- --template                  bara för mallens förvaltare: ladda upp mallen själv (publiceras inte)
 //
 // Första gången skapas ett privat repo på GitHub (i organisationen i
 // mall.config.json om du är medlem). GitHub Actions (.github/workflows/publicera.yml)
@@ -16,7 +16,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { basename } from "node:path";
-import { cleanGhEnv, config, exec, linkedProject, repoSlug, run, say, step, vercel } from "./lib/util.mjs";
+import { cleanGhEnv, config, exec, repoSlug, run, say, step } from "./lib/util.mjs";
 
 const argv = process.argv.slice(2);
 const message = argv.find((a) => !a.startsWith("--")) ?? "Uppdatera prototypen";
@@ -99,25 +99,20 @@ if (!/^(main$|variant-|preview-)/.test(branch)) {
   say("Testa lokalt, och merga till main när det är klart. Behövs en egen länk: döp grenen till variant-… eller preview-….");
   process.exit(0);
 }
+if (slug === config.templateRepo) {
+  say("\nMallen är uppladdad. Mallen själv publiceras inte, bara prototyper som skapats från den.");
+  process.exit(0);
+}
 step("Publicerar på Vercel");
-// Med .github/workflows/publicera.yml publicerar GitHub Actions till Antrops gemensamma Vercel.
-// Då behövs ingen inloggning på Vercel: vänta in länken från commit-statusen "Vercel".
-let url = existsSync(".github/workflows/publicera.yml") ? await waitForActions() : null;
-if (!url) {
-  if (!linkedProject()) {
-    if (!exec("node", ["scripts/vercel-link.mjs"])) process.exit(2);
-  }
-  // Med publicera.yml är Vercels egen Git-koppling avstängd: publicera direkt.
-  url = (existsSync(".github/workflows/publicera.yml") ? null : await waitForGitDeployment()) ?? deployDirectly();
+// GitHub Actions (.github/workflows/publicera.yml) publicerar till Antrops gemensamma Vercel.
+// Ingen inloggning på Vercel behövs: länken kommer som commit-statusen "Vercel".
+if (!existsSync(".github/workflows/publicera.yml")) {
+  say("Prototypen saknar .github/workflows/publicera.yml, som publicerar den.");
+  say("Be Claude lägga in den (skillen antrop-publicera i antrop-toolbox), och kör sedan npm run ship igen.");
+  process.exit(2);
 }
-if (!url) {
-  say("Publiceringen misslyckades. Be Claude titta på loggen: npx vercel logs eller vercel.com.");
-  process.exit(1);
-}
-// Länken från Actions är redan den fasta adressen.
-const alias = branch === "main" && /vercel\.app/.test(url) && linkedProject() ? productionAlias(url) : null;
-say(`\nKlart! ${branch === "main" ? "Länken att dela" : "Förhandsvisning av branchen"}:\n  ${alias ?? url}`);
-if (alias) say(`(Den här versionen: ${url})`);
+const url = await waitForActions();
+say(`\nKlart! ${branch === "main" ? "Länken att dela" : "Förhandsvisning av branchen (kräver inloggning på Vercel)"}:\n  ${url}`);
 
 // ---------------------------------------------------------------------------
 
@@ -144,13 +139,13 @@ async function waitForActions() {
     if (s) break;
     const r = runFor();
     if (i >= 12 && !r) {
-      say("GitHub Actions startade ingen publicering. Provar direkt från datorn.");
-      return null;
+      say("GitHub Actions startade ingen publicering. Är Actions avstängt i repot? Kolla fliken Actions på GitHub.");
+      process.exit(1);
     }
     if (r?.status === "completed") {
-      // Körningen är klar utan status: VERCEL_TOKEN saknas (då postar workflowet ingen status).
-      say(`GitHub Actions kunde inte publicera (saknas VERCEL_TOKEN?): ${r.html_url ?? ""}. Provar direkt från datorn.`);
-      return null;
+      say(`GitHub Actions kunde inte publicera: ${r.html_url ?? ""}`);
+      say("Öppna länken och läs felet. Saknas VERCEL_TOKEN behöver en ägare av antrop-ab lägga in den (README i antrop-ab/.github).");
+      process.exit(1);
     }
   }
   if (!s) {
@@ -169,53 +164,4 @@ async function waitForActions() {
   }
   say("Publiceringen tar ovanligt lång tid. Kolla Actions på GitHub.");
   process.exit(1);
-}
-
-/** Vercel bygger själv vid push om GitHub-kopplingen finns. Vänta in resultatet. */
-async function waitForGitDeployment() {
-  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  let deployment = null;
-  for (let i = 0; i < 8 && !deployment; i++) {
-    await sleep(3000);
-    const list = gh(["api", `repos/${slug}/deployments?sha=${sha}`, "--jq", "[.[] | {id, creator: .creator.login}]"]);
-    deployment = JSON.parse(list || "[]").find((d) => /vercel/i.test(d.creator ?? ""));
-  }
-  if (!deployment) return null;
-  say("Vercel bygger prototypen. Det tar ungefär en minut.");
-  for (let i = 0; i < 120; i++) {
-    const status = gh(["api", `repos/${slug}/deployments/${deployment.id}/statuses`, "--jq", ".[0] | {state, environment_url, target_url}"]);
-    const s = JSON.parse(status || "{}");
-    if (s.state === "success") return s.environment_url || s.target_url;
-    if (s.state === "failure" || s.state === "error") {
-      say(`Bygget misslyckades: ${s.target_url ?? ""}`);
-      return null;
-    }
-    await sleep(5000);
-  }
-  say("Bygget tar ovanligt lång tid. Kolla vercel.com.");
-  return null;
-}
-
-/** Utan GitHub-koppling: bygg och publicera direkt från datorn. */
-function deployDirectly() {
-  say("Publicerar direkt från datorn (ingen GitHub-koppling hos Vercel).");
-  const out = vercel(["deploy", "--yes", ...(branch === "main" ? ["--prod"] : [])], { timeout: 600_000 });
-  // Nyare Vercel CLI svarar med JSON när den inte körs i en terminal.
-  const json = out?.match(/\{[\s\S]*\}/)?.[0];
-  if (json) {
-    try {
-      const data = JSON.parse(json);
-      const found = (branch === "main" && data.productionUrl) || data.deployment?.url || data.url || data.productionUrl;
-      if (found) return found.startsWith("http") ? found : `https://${found}`;
-    } catch {
-      // Inte JSON: leta efter adressen i texten nedan.
-    }
-  }
-  return out?.match(/https:\/\/[^\s"]+\.vercel\.app/g)?.pop() ?? null;
-}
-
-function productionAlias(deploymentUrl) {
-  const out = vercel(["inspect", deploymentUrl]);
-  const aliases = out?.match(/https:\/\/[^\s]+\.vercel\.app/g) ?? [];
-  return aliases.filter((a) => a !== deploymentUrl).sort((a, b) => a.length - b.length)[0] ?? null;
 }
