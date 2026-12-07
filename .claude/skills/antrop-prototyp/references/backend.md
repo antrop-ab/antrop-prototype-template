@@ -53,7 +53,7 @@ Använd Neon Auth (skillen `neon-auth`, Managed Better Auth). Testkonton med på
 
 ## Dev och produktion
 
-När riktiga användare (eller kunden) har lagt in data i prototypen: arbeta mot en Neon-branch för utveckling (`dev`) och låt huvudbranchen vara produktion. Kör nya SQL-filer i `db/` mot `dev` först och mot produktion när de fungerar. Skapa en backup-branch innan en ändring körs mot produktion, och fråga Antroparen innan du skriver till produktion.
+När riktiga användare (eller kunden) har lagt in data i prototypen: arbeta mot en Neon-branch för utveckling (`dev`) och låt huvudbranchen vara produktion. Kör nya SQL-filer i `db/` mot `dev` först och mot produktion när de fungerar. Skapa en backup-branch innan en ändring körs mot produktion, och fråga Antroparen innan du skriver till produktion. Lägg Vercels `DATABASE_URL` för *Production* på huvudbranchen och för *Preview* på `dev`, så behöver en förhandslänk ingen egen Neon-branch. Behöver den egna data: döp branchen `preview/<gitgren>`, så tar `stada.yml` bort den när gitgrenen raderas (repovariabeln `NEON_PROJECT_ID` och hemligheten `NEON_API_KEY`). Ta bort backup- och testgrenar när de inte behövs: gratisplanen har 10 grenar per projekt och varje aktiv gren drar CPU-timmar. Mer i skillen `antrop-publicera`.
 
 **Saknas Neon-MCP:n och Neons skills** (pluginen installeras bara när Claude startas i mappen och någon godkänner den, och inte i molnet): skriv inte egna skript som kör SQL som ägare mot den enda branchen. Be Antroparen starta en ny chatt i mappen och godkänna pluginen, eller använd Neons CLI (`npx neonctl@latest`). Claudes molnmiljö når ofta inte `*.neon.tech`: då görs databasarbetet på Antroparens dator.
 
