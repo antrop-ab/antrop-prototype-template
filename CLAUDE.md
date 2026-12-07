@@ -197,13 +197,14 @@ Rör ändringen databasen, inloggningen eller ett API: kör också **`security-r
 
 ## Publicera: "bygg prototypen"
 
-När Antroparen säger *bygg*, *publicera*, *dela* eller *skicka länken*: granska koden om den ändrats (se "Kodgranskning") och kör `npm run ship -- "<vad som ändrats>"`. Skriptet kontrollerar koden, sparar (commit), laddar upp (push) och väntar in Vercel. Första gången skapas ett privat repo i `antrop-ab` och ett projekt på Vercel. Ge Antroparen länken.
+När Antroparen säger *bygg*, *publicera*, *dela* eller *skicka länken*: granska koden om den ändrats (se "Kodgranskning") och kör `npm run ship -- "<vad som ändrats>"`. Skriptet kontrollerar koden, sparar (commit), laddar upp (push) och väntar in länken. Första gången skapas ett privat repo i `antrop-ab`. Själva publiceringen gör GitHub Actions (`.github/workflows/publicera.yml`, som anropar det gemensamma workflowet i `antrop-ab/.github`) till Antrops gemensamma Vercel, med organisationens token: ingen behöver logga in i Vercel, och Vercel-projektet skapas av sig självt. Länken syns också som statusen "Vercel" på commiten. Ge Antroparen länken.
 
 - Förklara git med vardagsord: en *commit* är en sparpunkt, en *push* laddar upp. Föreslå en sparpunkt när något fungerar.
 - **Byggen kostar pengar.** Bara `main` och grenar som börjar med `variant-` eller `preview-` byggs på Vercel (`scripts/vercel-ignore-build.sh`, ta inte bort spärren). Testa lokalt tills en omgång är klar och publicera en gång i slutet, inte efter varje ändring.
 - **Grenar:** utan riktiga användare jobbar du mot `main`. Med riktiga användare eller kund som testar: ändra på en `preview-`-gren och merga när den är godkänd. En `variant-`-gren ger en egen länk för att jämföra. Föreslå att en gren tas bort när den är mergad.
 - **Förhandslänkar kräver inloggning på Vercel, produktionslänken är öppen.** Ska kunden se en ändring: merga till `main` när Antroparen godkänt. Skydd, byggkö och lagringstid: `references/presenting.md`.
-- **Är Antroparen inte inloggad på Vercel** stannar skriptet. Be hen köra `npx vercel login` i Terminal.
+- **Misslyckas publiceringen i Actions:** läs loggen (länken i statusen "Vercel"). Saknas `VERCEL_TOKEN` faller skriptet tillbaka på att publicera från datorn, och då behöver Antroparen vara inloggad (`npx vercel login`). Ett eget Vercel: lägg en egen `VERCEL_TOKEN` som hemlighet i repot, den går före organisationens.
+- **Ett repo som inte skapades från mallen** publiceras på samma sätt med två filer: `publicera.yml` ovan och `"git": { "deploymentEnabled": false }` i `vercel.json`.
 - **Miljövariabler** läggs på Vercel, aldrig i koden: `npx vercel@latest env add NAMN`, sedan `npm run env`.
 - Kör aldrig `git push --force` och radera inga brancher utan att Antroparen uttryckligen bett om det.
 
