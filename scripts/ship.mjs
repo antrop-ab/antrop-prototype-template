@@ -11,7 +11,7 @@
 // mall.config.json om du är medlem). GitHub Actions (.github/workflows/publicera.yml)
 // publicerar sedan till Antrops gemensamma Vercel, utan inloggning på Vercel.
 // Står du på en branch som börjar med variant- eller preview- blir det en
-// förhandsvisning med egen länk. Andra grenar byggs inte (scripts/vercel-ignore-build.sh).
+// förhandsvisning med egen länk. Andra grenar byggs inte (grenlistan i .github/workflows/publicera.yml).
 
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
@@ -56,6 +56,8 @@ if (staged) {
 }
 const branch = run("git", ["branch", "--show-current"]) || "main";
 const sha = run("git", ["rev-parse", "HEAD"]);
+// Statusar äldre än den här körningen hör till en tidigare push (samma commit på en annan gren).
+const startedAt = new Date(Date.now() - 5000).toISOString().replace(/\.\d+Z$/, "Z");
 
 // 3. GitHub --------------------------------------------------------------------
 step("Laddar upp till GitHub");
@@ -91,7 +93,7 @@ if (!slug) {
 say(`https://github.com/${slug}`);
 
 // 4. Vercel --------------------------------------------------------------------
-// Samma regel som scripts/vercel-ignore-build.sh: bara main, variant-* och preview-* byggs.
+// Samma regel som grenlistan i publicera.yml: bara main, variant-* och preview-* byggs.
 if (!/^(main$|variant-|preview-)/.test(branch)) {
   say(`\nGrenen ${branch} byggs inte på Vercel (det sparar byggkostnad).`);
   say("Testa lokalt, och merga till main när det är klart. Behövs en egen länk: döp grenen till variant-… eller preview-….");
@@ -105,7 +107,8 @@ if (!url) {
   if (!linkedProject()) {
     if (!exec("node", ["scripts/vercel-link.mjs"])) process.exit(2);
   }
-  url = (await waitForGitDeployment()) ?? deployDirectly();
+  // Med publicera.yml är Vercels egen Git-koppling avstängd: publicera direkt.
+  url = (existsSync(".github/workflows/publicera.yml") ? null : await waitForGitDeployment()) ?? deployDirectly();
 }
 if (!url) {
   say("Publiceringen misslyckades. Be Claude titta på loggen: npx vercel logs eller vercel.com.");
@@ -121,23 +124,38 @@ if (alias) say(`(Den här versionen: ${url})`);
 /** GitHub Actions (publicera.yml) bygger vid push. Vänta in statusen "Vercel" på commiten. */
 async function waitForActions() {
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const read = () => {
-    const out = gh(["api", `repos/${slug}/commits/${sha}/statuses`, "--jq", '[.[] | select(.context == "Vercel")][0] | {state, target_url, description}']);
+  const json = (out) => {
     try {
       return JSON.parse(out || "null");
     } catch {
       return null;
     }
   };
+  // Bara statusar från den här körningen räknas: samma commit kan redan ha en från en annan gren.
+  const read = () =>
+    json(gh(["api", `repos/${slug}/commits/${sha}/statuses`, "--jq", `[.[] | select(.context == "Vercel" and .created_at >= "${startedAt}")][0] // empty | {state, target_url}`]));
+  const runFor = () =>
+    json(gh(["api", `repos/${slug}/actions/runs?head_sha=${sha}&event=push`, "--jq", `[.workflow_runs[] | select(.name == "publicera" and .created_at >= "${startedAt}")][0] // empty | {status, conclusion, html_url}`]));
   let s = null;
-  // Workflowet startar inom någon halvminut. Kommer ingen status: publicera på det gamla sättet.
-  for (let i = 0; i < 15 && !s; i++) {
-    await sleep(4000);
+  // Workflowet postar en status inom någon minut. Kommer ingen: finns det alls en körning?
+  for (let i = 0; i < 120 && !s; i++) {
+    await sleep(5000);
     s = read();
+    if (s) break;
+    const r = runFor();
+    if (i >= 12 && !r) {
+      say("GitHub Actions startade ingen publicering. Provar direkt från datorn.");
+      return null;
+    }
+    if (r?.status === "completed") {
+      // Körningen är klar utan status: VERCEL_TOKEN saknas (då postar workflowet ingen status).
+      say(`GitHub Actions kunde inte publicera (saknas VERCEL_TOKEN?): ${r.html_url ?? ""}. Provar direkt från datorn.`);
+      return null;
+    }
   }
   if (!s) {
-    say("GitHub Actions publicerade inte (är VERCEL_TOKEN inlagd i organisationen?). Provar direkt från datorn.");
-    return null;
+    say("Publiceringen tar ovanligt lång tid. Kolla Actions på GitHub.");
+    process.exit(1);
   }
   say("GitHub Actions publicerar prototypen. Det tar ungefär en minut.");
   for (let i = 0; i < 180; i++) {
@@ -147,10 +165,10 @@ async function waitForActions() {
       process.exit(1);
     }
     await sleep(5000);
-    s = read();
+    s = read() ?? s;
   }
   say("Publiceringen tar ovanligt lång tid. Kolla Actions på GitHub.");
-  return null;
+  process.exit(1);
 }
 
 /** Vercel bygger själv vid push om GitHub-kopplingen finns. Vänta in resultatet. */
