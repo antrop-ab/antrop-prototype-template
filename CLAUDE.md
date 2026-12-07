@@ -206,7 +206,7 @@ När Antroparen säger *bygg*, *publicera*, *dela* eller *skicka länken*: grans
 - **Grenar:** utan riktiga användare jobbar du mot `main`. Med riktiga användare eller kund som testar: ändra på en `preview-`-gren och merga när den är godkänd. En `variant-`-gren ger en egen länk för att jämföra. Föreslå att en gren tas bort när den är mergad.
 - **Förhandslänkar kräver inloggning på Vercel, produktionslänken är öppen.** Ska kunden se en ändring: merga till `main` när Antroparen godkänt. Skydd, byggkö och lagringstid: `references/presenting.md`.
 - **Misslyckas publiceringen i Actions:** läs loggen (länken i statusen "Vercel"). Saknas `VERCEL_TOKEN` (då postar Actions ingen status) faller skriptet tillbaka på att publicera från datorn, och då behöver Antroparen vara inloggad (`npx vercel login`). Ett eget Vercel: lägg en egen `VERCEL_TOKEN` som hemlighet i repot, den går före organisationens.
-- **Ett repo som inte skapades från mallen** publiceras på samma sätt med två filer: `publicera.yml` ovan och `"git": { "deploymentEnabled": false }` i `vercel.json`.
+- **Ett repo som inte skapades från mallen** publiceras på samma sätt med tre filer: `publicera.yml` och `stada.yml` ovan, och `"git": { "deploymentEnabled": false }` i `vercel.json`.
 - **Miljövariabler** läggs på Vercel, aldrig i koden: `npx vercel@latest env add NAMN`, sedan `npm run env`.
 - Kör aldrig `git push --force` och radera inga brancher utan att Antroparen uttryckligen bett om det.
 
