@@ -20,14 +20,14 @@ Pluginen `neon-postgres@neon` är förinställd i `.claude/settings.json`. Den g
 
 ## Så kopplar du en ny databas
 
-1. **Vercel först.** Prototypen måste vara kopplad: `npm run vercel:link` (eller en första `npm run ship`).
+1. **Repot först.** Prototypen behöver ett repo på GitHub: kör `npm run ship` en gång om det saknas.
 2. **Skapa ett Neon-projekt** med samma namn som prototypen, i **`aws-eu-central-1`** (Frankfurt). Data om kundens användare ska ligga i EU.
 3. **Koppla den poolade adressen** (värdnamnet innehåller `-pooler`). Enklast med CLI:n, så att adressen aldrig syns i chatten:
    ```bash
    npx neon@latest connection-string --project-id <id> --pooled | npm run db:connect
    ```
    Har du adressen från MCP:n: `printf '%s' "postgresql://..." | npm run db:connect`.
-   Skriptet lägger `DATABASE_URL` på Vercel för produktion, förhandsvisning och lokalt, och hämtar den till `.env.local`. Vercel är källan: `npm run env` skriver över `.env.local`, så lägg aldrig adressen bara lokalt. Skriv den aldrig i koden, i en fil som checkas in eller i chatten till Antroparen.
+   Skriptet sparar adressen som repots hemlighet `ENV_DATABASE_URL` (publiceringen gör den till `DATABASE_URL` på Vercel, utan att någon loggar in där) och i `.env.local` för `npm run dev`. Med `-- --preview` gäller adressen bara förhandslänkar, till exempel Neon-branchen `dev`. Skriv den aldrig i koden, i en fil som checkas in eller i chatten till Antroparen.
 4. **Schema som filer.** Spara varje ändring som en numrerad SQL-fil i `db/` (`db/001-schema.sql`, `db/002-uppdrag-status.sql`) och kör den mot databasen, med Neon-MCP:n eller `npm run db:migrate` (kräver `npm install @neondatabase/serverless`). Skriv filerna så att de går att köra om. Då kan en kollega bygga upp samma databas, och ändringarna syns i git.
 5. **Exempeldata** i `db/seed.sql` (`npm run db:migrate -- seed`): påhittad, trovärdig och med undantagsfall, enligt samma regler som `data/README.md`.
 
@@ -53,7 +53,7 @@ Använd Neon Auth (skillen `neon-auth`, Managed Better Auth). Testkonton med på
 
 ## Dev och produktion
 
-När riktiga användare (eller kunden) har lagt in data i prototypen: arbeta mot en Neon-branch för utveckling (`dev`) och låt huvudbranchen vara produktion. Kör nya SQL-filer i `db/` mot `dev` först och mot produktion när de fungerar. Skapa en backup-branch innan en ändring körs mot produktion, och fråga Antroparen innan du skriver till produktion. Lägg Vercels `DATABASE_URL` för *Production* på huvudbranchen och för *Preview* på `dev`, så behöver en förhandslänk ingen egen Neon-branch. Behöver den egna data: döp branchen `preview/<gitgren>`, så tar `stada.yml` bort den när gitgrenen raderas (repovariabeln `NEON_PROJECT_ID` och hemligheten `NEON_API_KEY`). Ta bort backup- och testgrenar när de inte behövs: gratisplanen har 10 grenar per projekt och varje aktiv gren drar CPU-timmar. Mer i skillen `antrop-publicera`.
+När riktiga användare (eller kunden) har lagt in data i prototypen: arbeta mot en Neon-branch för utveckling (`dev`) och låt huvudbranchen vara produktion. Kör nya SQL-filer i `db/` mot `dev` först och mot produktion när de fungerar. Skapa en backup-branch innan en ändring körs mot produktion, och fråga Antroparen innan du skriver till produktion. Koppla huvudbranchen med `npm run db:connect` och `dev` med `npm run db:connect -- --preview`, så behöver en förhandslänk ingen egen Neon-branch. Behöver den egna data: döp branchen `preview/<gitgren>`, så tar `stada.yml` bort den när gitgrenen raderas (repovariabeln `NEON_PROJECT_ID` och hemligheten `NEON_API_KEY`). Ta bort backup- och testgrenar när de inte behövs: gratisplanen har 10 grenar per projekt och varje aktiv gren drar CPU-timmar. Mer i skillen `antrop-publicera`.
 
 **Saknas Neon-MCP:n och Neons skills** (pluginen installeras bara när Claude startas i mappen och någon godkänner den, och inte i molnet): skriv inte egna skript som kör SQL som ägare mot den enda branchen. Be Antroparen starta en ny chatt i mappen och godkänna pluginen, eller använd Neons CLI (`npx neonctl@latest`). Claudes molnmiljö når ofta inte `*.neon.tech`: då görs databasarbetet på Antroparens dator.
 

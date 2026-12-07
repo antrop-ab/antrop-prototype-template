@@ -8,8 +8,8 @@ Mallen har AI SDK (`ai`, `@ai-sdk/react`), AI Elements och Vercel AI Gateway. Et
 
 - Modellen anges som en sträng `"leverantör/modell"` i `lib/ai.ts` och går via AI Gateway. Byt leverantör utan att byta kod.
 - **Kolla att modellen finns** innan du använder den: `curl -s https://ai-gateway.vercel.sh/v1/models | grep anthropic/`. Modellnamn ändras ofta.
-- **Nycklar:** på Vercel autentiseras AI Gateway automatiskt (OIDC). Lokalt hämtar `npm run dev` en token från Vercel. Är prototypen inte kopplad: `npm run vercel:link`. Be aldrig om en API-nyckel i chatten och skriv aldrig nycklar i koden.
-- Får du felet att AI Gateway saknar behörighet: kör `npm run env` och starta om `npm run dev`. Hjälper inte det: kontrollera att AI Gateway är aktiverat för teamet på vercel.com.
+- **Nycklar:** på den publicerade länken autentiseras AI Gateway automatiskt (OIDC, Antrops gemensamma Vercel), så riktig AI fungerar där utan nyckel. Lokalt visar routen exempelsvaret, eftersom ingen behöver vara inloggad på Vercel. Den som har ett eget Vercel-konto med projektet kan hämta en token med `npm run vercel:link` och `npm run env`. Be aldrig om en API-nyckel i chatten och skriv aldrig nycklar i koden.
+- Får du felet att AI Gateway saknar behörighet på den publicerade länken: be den som förvaltar Antrops Vercel kontrollera att AI Gateway är aktiverat för teamet.
 
 ## Vanliga mönster i prototyper
 
@@ -65,7 +65,7 @@ if (!isGatewayConfigured()) {
 }
 ```
 
-Gör exempelsvaret förutsägbart (till exempel utifrån nyckelord i texten) och visa det tydligt i gränssnittet med en `Badge`: "Exempelsvar, AI är inte kopplad". När `npm run vercel:link` körts används riktig AI automatiskt, utan kodändring.
+Gör exempelsvaret förutsägbart (till exempel utifrån nyckelord i texten) och visa det tydligt i gränssnittet med en `Badge`: "Exempelsvar, AI är inte kopplad". På den publicerade länken används riktig AI automatiskt, utan kodändring.
 
 ## Utan riktig AI
 
@@ -75,7 +75,7 @@ Ska prototypen bara *visa* en AI-upplevelse (till exempel i ett användartest d�
 
 AI Gateway debiterar per anrop på Vercel-teamets konto. Prototyper kostar oftast några kronor, men en öppen länk med en chatt kan missbrukas. Begränsa längden (`maxOutputTokens`) och fråga Antroparen innan en publik chatt publiceras.
 
-**På Vercel är AI Gateway alltid kopplad**, så `isGatewayConfigured()` är sann för alla som har länken. Startar en knapp dyra körningar (långa analyser, många anrop, bilder): låt dem kräva en miljövariabel på Vercel (till exempel `LIVE_AI=1`) och visa exempelsvaret annars. Sätt också en kostnadsgräns för teamet i AI Gateway på vercel.com.
+**På Vercel är AI Gateway alltid kopplad**, så `isGatewayConfigured()` är sann för alla som har länken. Startar en knapp dyra körningar (långa analyser, många anrop, bilder): låt dem kräva en miljövariabel (till exempel hemligheten `ENV_LIVE_AI` med värdet `1`) och visa exempelsvaret annars. Sätt också en kostnadsgräns för teamet i AI Gateway på vercel.com.
 
 ## Egen nyckel i stället för AI Gateway
 
@@ -83,8 +83,8 @@ Mallen går via AI Gateway och behöver ingen egen nyckel. Använder en prototyp
 
 ```bash
 npm install @ai-sdk/anthropic
-npx vercel@latest env add PROTOTYP_ANTHROPIC_KEY   # Antroparen klistrar in nyckeln själv
-npm run env
+gh secret set ENV_PROTOTYP_ANTHROPIC_KEY -R antrop-ab/<repo>   # Antroparen klistrar in nyckeln själv
+# Lokalt: lägg PROTOTYP_ANTHROPIC_KEY i .env.local
 ```
 
 ```ts

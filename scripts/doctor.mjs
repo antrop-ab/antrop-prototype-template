@@ -8,7 +8,7 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { cleanGhEnv, config, linkedProject, repoSlug, run } from "./lib/util.mjs";
+import { cleanGhEnv, config, repoSlug, run } from "./lib/util.mjs";
 
 const preInstall = process.argv.includes("--pre-install");
 const depsOnly = process.argv.includes("--deps-only");
@@ -88,15 +88,14 @@ if (existsSync(".git")) {
     fix: "npm run ship skapar repot första gången du publicerar",
   });
 }
-const project = linkedProject();
-check("Kopplad till Vercel", !!project, project?.projectName ?? undefined, {
+check("Publiceras via GitHub Actions", existsSync(".github/workflows/publicera.yml"), undefined, {
   required: false,
-  fix: "npm run vercel:link",
+  fix: "lägg in .github/workflows/publicera.yml (skillen antrop-publicera)",
 });
 const envFile = existsSync(".env.local") ? readFileSync(".env.local", "utf8") : "";
-check("Nycklar för AI lokalt (.env.local)", /VERCEL_OIDC_TOKEN|AI_GATEWAY_API_KEY/.test(envFile), undefined, {
+check("Riktig AI lokalt (valfritt, annars exempelsvar)", /VERCEL_OIDC_TOKEN|AI_GATEWAY_API_KEY/.test(envFile), undefined, {
   required: false,
-  fix: "npm run env  (hämtar från Vercel. På Vercel fungerar AI utan nycklar)",
+  fix: "behövs inte: AI fungerar på den publicerade länken. Med eget Vercel-konto: npm run vercel:link och npm run env",
 });
 
 checkDependencies();
