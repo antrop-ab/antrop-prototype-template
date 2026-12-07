@@ -207,7 +207,7 @@ När Antroparen säger *bygg*, *publicera*, *dela* eller *skicka länken*: grans
 Resten, som skillen `antrop-publicera` (antrop-toolbox) beskriver närmare:
 
 - Förklara git med vardagsord: en *commit* är en sparpunkt, en *push* laddar upp.
-- **Byggen kostar pengar.** Bara `main`, `preview-*` och `variant-*` byggs. Testa lokalt tills en omgång är klar och publicera en gång i slutet. Med riktiga användare: ändra på en `preview-`-gren och merga när den är godkänd. Förhandslänkar kräver inloggning på Vercel, produktionslänken är öppen (eller bakom lösenordet).
+- **Byggen kostar pengar.** Bara `main`, `preview-*` och `variant-*` byggs. Testa lokalt tills en omgång är klar och publicera en gång i slutet. Med riktiga användare: ändra på en `preview-`-gren och merga när den är godkänd. Förhandslänkar (`<namn>-preview-<gren>.antrop.app`) följer samma regler som huvudlänken: öppna, eller bakom samma lösenord.
 - **Nycklar och databasadresser** läggs som hemligheter i repot med prefixet `ENV_` (`gh secret set ENV_NAMN -R antrop-ab/<repo>`), aldrig i koden. Databasen kopplas med `npm run db:connect`, som gör det åt dig.
 - **Städning:** en gren tas bort när dess pull request mergas, och `stada.yml` tar då bort grenens förhandsbyggen och Neon-branchen `preview/<gren>`.
 - **Misslyckas publiceringen:** läs loggen bakom statusen "Vercel" på commiten, eller i fliken Actions.
