@@ -30,7 +30,7 @@ Det första mottagaren ser av en sida är ofta förhandsvisningen när länken k
 
 ## Per stack
 
-- **Next.js (App Router):** `metadataBase` i rotlayouten från den publicerade adressen (miljövariabel, med `VERCEL_BRANCH_URL`/`VERCEL_PROJECT_PRODUCTION_URL` som reserv), `title.template`, `openGraph`, `twitter`. `app/opengraph-image.tsx` med `ImageResponse` från `next/og` (Satori: bara flexbox, egna TTF-typsnitt, inga CSS-variabler). `app/manifest.ts`, `app/robots.ts`. En sidas `openGraph` ersätter layoutens helt (ytlig sammanslagning): sprid in basen. Läs dokumentationen i `node_modules/next/dist/docs/` för den version som används.
+- **Next.js (App Router):** `metadataBase` i rotlayouten från den publicerade adressen (miljövariabel, med `VERCEL_PROJECT_PRODUCTION_URL` i produktion och `VERCEL_BRANCH_URL` annars som reserv), `title.template`, `openGraph`, `twitter`. `app/opengraph-image.tsx` med `ImageResponse` från `next/og` (Satori: bara flexbox, egna TTF-typsnitt, inga CSS-variabler). `app/manifest.ts`, `app/robots.ts`. En sidas `openGraph` ersätter layoutens helt, också bilden: sprid in basen och bilden. Läs dokumentationen i `node_modules/next/dist/docs/` för den version som används.
 - **Vite eller statisk HTML:** taggarna i `index.html` med absoluta adresser, gärna insatta vid bygget ur en miljövariabel. Bilden genereras som `public/og.png` (till exempel med Playwright mot en HTML-mall eller med sharp/Satori).
 - **claude.ai-artefakter:** förhandsvisningen styrs av claude.ai, inte av sidan. Sätt en tydlig `<title>`, mer går inte.
 
