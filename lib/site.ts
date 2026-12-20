@@ -9,10 +9,9 @@
 export function siteUrl(): URL {
   const raw =
     process.env.SITE_URL ||
-    process.env.VERCEL_BRANCH_URL ||
     (process.env.VERCEL_ENV === "production"
       ? process.env.VERCEL_PROJECT_PRODUCTION_URL
-      : undefined) ||
+      : process.env.VERCEL_BRANCH_URL) ||
     process.env.VERCEL_URL ||
     `localhost:${process.env.PORT || 3000}`
   const withScheme = /^https?:\/\//.test(raw)

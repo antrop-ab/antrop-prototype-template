@@ -156,7 +156,7 @@ function ico(pngs, sizes) {
 /** Läser app/brand.ts (skriven av npm run theme). */
 export function readBrand(file = "app/brand.ts") {
   const source = readFileSync(file, "utf8");
-  const literal = /export const brand = ([\s\S]*?)(?: as const)?\s*$/.exec(source.replace(/\/\/.*$/gm, ""))?.[1];
+  const literal = /export const brand = ([\s\S]*?)(?: as const)?\s*$/.exec(source.replace(/^\s*\/\/.*$/gm, ""))?.[1];
   if (!literal) throw new Error(`Kunde inte läsa ${file}. Kör npm run theme -- --reset för att skriva om den.`);
   return Function(`"use strict"; return (${literal})`)();
 }

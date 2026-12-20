@@ -26,7 +26,7 @@ Mallen gör det mesta automatiskt. Det här är vad som händer, var det bor och
    ```tsx
    export const metadata = delning({ title: "Svara på inbjudan", description: "Välj en tid som passar dig.", path: "/svara" })
    ```
-   Behöver den en egen bild, lägg `opengraph-image.tsx` bredvid `page.tsx`:
+   Sidan får då prototypens delningsbild. Behöver den en egen bild, lägg `opengraph-image.tsx` bredvid `page.tsx` och skriv `egenBild: true` i `delning(...)` (annars vinner prototypens bild över filen):
    ```tsx
    import { delningsbild, shareImageSize } from "@/lib/delning"
    export const alt = "Svara på inbjudan"

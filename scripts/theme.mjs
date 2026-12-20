@@ -100,8 +100,10 @@ if (!/^\d+(\.\d+)?$/.test(String(settings.radius))) {
 const theme = build(settings);
 report(theme);
 
-const block = `/* theme:start ${JSON.stringify(settings)} */\n${theme.css}\n/* theme:end */`;
-const nextCss = css0.replace(/\/\* theme:start[\s\S]*?\/\* theme:end \*\//, block);
+// "*/" i en fri text (beskrivningen) skulle avsluta CSS-kommentaren: skriv den som "*\\/",
+// som JSON läser tillbaka som "*/". En funktion som ersättning, så att "$" i texten inte tolkas.
+const block = `/* theme:start ${JSON.stringify(settings).replace(/\*\//g, "*\\/")} */\n${theme.css}\n/* theme:end */`;
+const nextCss = css0.replace(/\/\* theme:start[\s\S]*?\/\* theme:end \*\//, () => block);
 if (nextCss === css0 && !css0.includes("theme:start")) {
   console.error(`Hittar inte /* theme:start */ i ${GLOBALS}. Återställ filen från mallen.`);
   process.exit(1);

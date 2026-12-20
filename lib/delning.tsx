@@ -12,8 +12,9 @@ import { siteUrl } from "@/lib/site"
 //
 //   export const metadata = delning({ title: "Boka tid", description: "...", path: "/boka" })
 //
-// i en page.tsx ger sidan egen titel, beskrivning och canonical. Egen delningsbild:
-// lägg en opengraph-image.tsx bredvid sidan som returnerar delningsbild({ title: "Boka tid" }).
+// i en page.tsx ger sidan egen titel, beskrivning och canonical, och prototypens delningsbild.
+// Egen delningsbild: lägg en opengraph-image.tsx bredvid sidan som returnerar
+// delningsbild({ title: "Boka tid" }), och skriv egenBild: true i delning(...).
 
 export const shareImageSize = { width: 1200, height: 630 }
 
@@ -29,13 +30,30 @@ export function delning({
   title,
   description,
   path,
+  egenBild = false,
 }: {
   title?: string
   description?: string
   path: string
+  /** true när sidan har en egen opengraph-image.tsx bredvid sig. */
+  egenBild?: boolean
 }): Metadata {
   const text = description ?? brand.description
   const shared = title ?? brand.name
+  // openGraph här ersätter layoutens helt, också bilden från app/opengraph-image.tsx. Utan
+  // images blir sidan utan delningsbild. Har sidan en egen bildfil får nyckeln inte finnas,
+  // annars vinner den här över filen.
+  const images = egenBild
+    ? {}
+    : {
+        images: [
+          {
+            url: "/opengraph-image",
+            ...shareImageSize,
+            alt: `${brand.name}: ${brand.description}`,
+          },
+        ],
+      }
   return {
     title: title ?? { absolute: brand.name },
     description: text,
@@ -48,8 +66,14 @@ export function delning({
       title: shared,
       description: text,
       url: path,
+      ...images,
     },
-    twitter: { card: "summary_large_image", title: shared, description: text },
+    twitter: {
+      card: "summary_large_image",
+      title: shared,
+      description: text,
+      ...images,
+    },
   }
 }
 
