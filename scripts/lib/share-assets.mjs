@@ -11,7 +11,7 @@
 //
 // Märket är namnets första bokstav i rubriktypsnittet, eller kundens logga (--logo fil.svg).
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 export const FONT_DIR = "app/_delning/fonts";
@@ -20,6 +20,8 @@ export const FONT_DIR = "app/_delning/fonts";
 export async function downloadFont(family) {
   mkdirSync(FONT_DIR, { recursive: true });
   const file = (w) => join(FONT_DIR, `${slugFont(family)}-${w}.ttf`);
+  // Ett tidigare typsnitt tas bort, så att det inte följer med i varje bygge i onödan.
+  for (const f of readdirSync(FONT_DIR)) if (f.endsWith(".ttf") && !f.startsWith(`${slugFont(family)}-`)) rmSync(join(FONT_DIR, f));
   if (existsSync(file(400)) && existsSync(file(700))) return { regular: file(400), bold: file(700) };
   try {
     // En gammal webbläsare får TTF, som Satori (next/og) och opentype.js kan läsa. WOFF2 kan de inte.
