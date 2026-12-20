@@ -17,6 +17,8 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { cleanGhEnv, config, exec, repoSlug, run, say, step } from "./lib/util.mjs";
+import { checkShare, printShare } from "./lib/share-check.mjs";
+import { readBrand } from "./lib/share-assets.mjs";
 
 const argv = process.argv.slice(2);
 const message = argv.find((a) => !a.startsWith("--")) ?? "Uppdatera prototypen";
@@ -41,6 +43,37 @@ if (!argv.includes("--no-check")) {
     }
     if (result.status !== 0) say("Flödena är INTE kontrollerade. Säg det när du delar länken.");
   }
+}
+
+// Delningen: det som syns när länken delas. Filerna ska finnas innan något laddas upp.
+if (!argv.includes("--no-check")) {
+  step("Kontrollerar delningen");
+  const missing = [
+    ["app/opengraph-image.tsx", "delningsbilden"],
+    ["public/favicon.ico", "favicon.ico"],
+    ["public/icon.svg", "ikonen i fliken"],
+    ["public/apple-icon.png", "hemskärmsikonen för iPhone"],
+    ["public/icon-192.png", "Android-ikonen 192"],
+    ["public/icon-512.png", "Android-ikonen 512"],
+    ["public/icon-maskable-512.png", "Android-ikonen maskable"],
+    ["app/manifest.ts", "manifestet"],
+  ].filter(([file]) => !existsSync(file) && !(file === "app/opengraph-image.tsx" && ["png", "jpg"].some((e) => existsSync(`app/opengraph-image.${e}`))));
+  if (missing.length) {
+    say(`Saknas: ${missing.map(([f, what]) => `${what} (${f})`).join(", ")}. Kör npm run theme (eller npm run ikoner) och försök igen.`);
+    process.exit(1);
+  }
+  if (!/metadataBase|delningBas/.test(readFileSync("app/layout.tsx", "utf8"))) {
+    say("app/layout.tsx sätter inte metadataBase. Då pekar delningsbilden på localhost. Använd delningBas från lib/delning.tsx.");
+    process.exit(1);
+  }
+  try {
+    const brand = readBrand();
+    if (brand.name === "Prototyp" || /Antrops prototypmall/.test(brand.description)) {
+      say('Varning: prototypen heter fortfarande "Prototyp" eller har mallens beskrivning. Det är det som syns när länken delas.');
+      say('Sätt dem: npm run theme -- --name "Tjänstens namn" --description "En mening om vad den gör".');
+    }
+  } catch {}
+  say("Delningsbild, ikoner och manifest finns.");
 }
 
 // 2. Spara ---------------------------------------------------------------------
@@ -112,7 +145,12 @@ if (!existsSync(".github/workflows/publicera.yml")) {
   process.exit(2);
 }
 const url = await waitForActions();
-say(`\nKlart! ${branch === "main" ? "Länken att dela" : "Förhandsvisning av branchen (kräver inloggning på Vercel)"}:\n  ${url}`);
+// Som en delningsrobot ser länken: localhost i og:image är här ett fel.
+const share = await checkShare(url, { published: true }).catch((error) => ({ errors: [error.message], warnings: [], ok: [] }));
+if (!printShare(share, "Så ser länken ut när den delas")) {
+  say("Länken fungerar, men förhandsvisningen när den delas är trasig (se ovan). Rätta det och publicera igen.");
+}
+say(`\nKlart! ${branch === "main" ? "Länken att dela" : "Förhandslänk för grenen"}:\n  ${url}`);
 
 // ---------------------------------------------------------------------------
 

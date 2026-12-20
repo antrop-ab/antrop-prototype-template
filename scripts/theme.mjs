@@ -18,18 +18,26 @@
 //   --heading-font <namn> eget typsnitt för rubriker (annars samma som --font)
 //   --force              skriv över app/fonts.ts även när den har egna typsnittsfiler
 //   --name <namn>        prototypens namn: sidtitel och namn på hemskärmen (app/brand.ts)
+//   --description <text> en mening om vad prototypen är till för: beskrivningen och
+//                        rubriken på delningsbilden när länken delas (app/brand.ts)
+//   --logo <fil.svg>     kundens märke i ikonerna i stället för namnets första bokstav
 //   --exact              behåll huvudfärgen exakt, även om knapptexten får för låg kontrast
 //   --dry-run            skriv bara ut resultatet
 //
 // Skriptet skriver om blocket mellan /* theme:start */ och /* theme:end */ i
 // app/globals.css, och app/fonts.ts om typsnitt anges. Det kontrollerar
 // kontrasten (WCAG AA) och justerar huvudfärgen om knapptexten blir oläslig.
+// Det skriver också app/brand.ts (namn, beskrivning och färger utanför CSS) och gör
+// ikonerna i public/ och typsnittet för delningsbilden (app/_delning/), se
+// scripts/lib/share-assets.mjs. Delningsbilden själv ritas av app/opengraph-image.tsx.
 
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { parseHex, rgbToOklch, toGamut, contrast, css, ensureContrast, oklchToHex, deltaE } from "./lib/color.mjs";
+import { downloadFont, writeIcons } from "./lib/share-assets.mjs";
 
 const DEFAULT = { primary: "#4F5BD5", neutral: "tinted", radius: "0.75", font: "Figtree" };
+const DEFAULT_DESCRIPTION = "Klickbar prototyp byggd med Antrops prototypmall.";
 const GLOBALS = "app/globals.css";
 const FONTS = "app/fonts.ts";
 const BRAND = "app/brand.ts";
@@ -54,14 +62,14 @@ if (flag("show")) {
   process.exit(0);
 }
 
-if (!flag("reset") && !flag("apply") && !opt("primary") && !opt("primary-dark") && !opt("radius") && !opt("font") && !opt("neutral") && !opt("heading-font") && !opt("name")) {
+if (!flag("reset") && !flag("apply") && !opt("primary") && !opt("primary-dark") && !opt("radius") && !opt("font") && !opt("neutral") && !opt("heading-font") && !opt("name") && !opt("description") && !opt("logo")) {
   console.log('Användning: npm run theme -- --primary "#0B5FFF" [--primary-dark "#hex"] [--neutral tinted|cool|warm|pure] [--radius 0.75] [--font "Inter"]');
   console.log("            npm run theme -- --reset | --show");
   process.exit(0);
 }
 
 const settings = flag("reset")
-  ? { ...DEFAULT }
+  ? { ...DEFAULT, name: saved.name, description: saved.description }
   : {
       ...saved,
       // En ny huvudfärg nollställer en tidigare --primary-dark, om den inte anges igen.
@@ -72,7 +80,13 @@ const settings = flag("reset")
       ...(opt("font") && { font: opt("font") }),
       ...(opt("heading-font") && { headingFont: opt("heading-font") }),
       ...(opt("name") && { name: opt("name") }),
+      ...(opt("description") && { description: opt("description") }),
+      ...(opt("logo") && { logo: opt("logo") }),
     };
+if (settings.logo && !existsSync(settings.logo)) {
+  console.error(`Hittar inte loggan ${settings.logo}. Ange en SVG-fil, till exempel public/logo.svg.`);
+  process.exit(1);
+}
 
 if (!["tinted", "cool", "warm", "pure"].includes(settings.neutral)) {
   console.error(`Okänd --neutral: ${settings.neutral}. Välj tinted, cool, warm eller pure.`);
@@ -106,7 +120,12 @@ if (opt("font") || opt("heading-font") || flag("reset")) {
     console.log(`Skrev typsnitt till ${FONTS}: ${settings.font}${settings.headingFont ? ` (rubriker: ${settings.headingFont})` : ""}.`);
   }
 }
-writeBrand(settings);
+const brandData = writeBrand(settings, theme);
+console.log(`Skrev namn, beskrivning och färger till ${BRAND}.`);
+await downloadFont(brandData.headingFont || brandData.font);
+const icons = await writeIcons(brandData, { logo: settings.logo });
+console.log(`Skrev ikonerna: ${icons.join(", ")}.`);
+console.log("Delningsbilden (app/opengraph-image.tsx) följer med temat: titta på den på /opengraph-image.");
 console.log("Titta på resultatet i webbläsaren, i ljust och mörkt läge.");
 
 // ---------------------------------------------------------------------------
@@ -450,13 +469,31 @@ function writeFontFeatures(font) {
   if (next !== css) writeFileSync(GLOBALS, next);
 }
 
-function writeBrand({ name = "Prototyp", primary }) {
-  const source = `// Prototypens namn och färger utanför CSS: sidtitel, hemskärmsikon och
-// statusfältet på telefonen. Skrivs av \`npm run theme -- --name "Namn" --primary "#hex"\`.
-export const brand = {
-  name: ${JSON.stringify(name)},
-  primary: ${JSON.stringify(primary)},
-}
+function writeBrand({ name = "Prototyp", description = DEFAULT_DESCRIPTION, primary, font, headingFont }, theme) {
+  const hex = (c) => oklchToHex(c).toUpperCase();
+  const pick = (mode) => ({
+    background: hex(mode.background),
+    foreground: hex(mode.foreground),
+    muted: hex(mode["muted-foreground"]),
+    primary: hex(mode.primary),
+    primaryForeground: hex(mode["primary-foreground"]),
+    soft: hex(mode["primary-soft"]),
+    softForeground: hex(mode["primary-soft-foreground"]),
+  });
+  const data = {
+    name,
+    description,
+    primary,
+    font: font || DEFAULT.font,
+    headingFont: headingFont || null,
+    light: pick(theme.light),
+    dark: pick(theme.dark),
+  };
+  const source = `// Prototypens namn, beskrivning och färger utanför CSS: sidtitel, delningsbild, ikoner,
+// manifest och statusfältet på telefonen. Skrivs av \`npm run theme\` (--name, --description,
+// --primary med flera). Ändrar du för hand: kör npm run ikoner efteråt.
+export const brand = ${JSON.stringify(data, null, 2)} as const
 `;
   writeFileSync(BRAND, source);
+  return data;
 }

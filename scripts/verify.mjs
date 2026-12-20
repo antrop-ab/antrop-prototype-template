@@ -14,6 +14,9 @@
 // närmar sig kund eller användartest, så kör varje npm run verify den skarpa nivån.
 // --vardag kör då ändå den snabba nivån, till exempel medan ett fel rättas.
 //
+// Delningen kontrolleras också (npm run delning): titel, beskrivning, delningsbild, ikoner och
+// manifest. Mot en publicerad adress (--url) är localhost i og:image ett fel.
+//
 // Utöver stegen i flows.json räknas det här som fel: en sida som svarar med fel (404, 500),
 // ett JavaScript-fel i webbläsaren och en sida som går att skrolla i sidled på mobil.
 // Fel i webbläsarens konsol (till exempel hydreringsvarningar) skrivs ut som varningar.
@@ -25,6 +28,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { findOwnDevServer, launchBrowser, slug } from "./lib/browser.mjs";
 import { newContext, runStep, schemeName, viewports } from "./lib/flow.mjs";
+import { checkShare, printShare } from "./lib/share-check.mjs";
 
 const argv = process.argv.slice(2);
 const urlIndex = argv.indexOf("--url");
@@ -144,6 +148,19 @@ if (full) {
   }
 } else {
   notChecked.push("mörkt läge, desktop, Safari och iOS-simulatorn (kör npm run verify -- --full)");
+}
+
+// Det som syns när länken delas. Gäller hela prototypen, inte ett visst flöde, så det körs
+// bara när alla flöden körs.
+if (!only.length) {
+  const published = urlIndex >= 0 && !/\/\/(localhost|127\.0\.0\.1)/.test(base);
+  const share = await checkShare(base, { published });
+  if (printShare(share, "Delning (titel, delningsbild, ikoner, manifest)")) {
+    checked.push(published ? "delningen på den publicerade länken" : "delningen lokalt (localhost i og:image är väntat här, npm run ship kontrollerar den publicerade länken)");
+  } else {
+    for (const e of share.errors) failures.push({ flow: "Delning", run: "alla", step: "-", error: e, file: "npm run delning" });
+  }
+  warnings.push(...share.warnings.map((w) => `Delning: ${w}`));
 }
 
 console.log("\n────────────────────────────────────────");
