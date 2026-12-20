@@ -18,6 +18,7 @@ Läs ändringen (`git diff`, och nya filer med `git status`) och gör bara de ko
 | En ny bild | Alt-texten beskriver bilden och säger att den är AI-skapad när den är det. |
 | Animationer eller `motion` | Bara `transform` och `opacity`, och vyn fungerar med reducerad rörelse. Se `motion.md`. |
 | Namn, adresser, telefonnummer eller ärendenummer i `data/` eller `db/` | Är de påhittade? Riktiga kund- eller persondata: stanna och fråga (se Konfidentialitet i `CLAUDE.md`). |
+| En ny sida som ska delas för sig (inbjudan, bokning, dashboard), `brand.ts`, `layout.tsx`, `opengraph-image` eller filer i `public/` | Sidan har `delning({ title, path })`. `npm run delning` går igenom, och bilderna i `screenshots/delning/` är läsbara som kvadrat och liten. Se `delning.md`. |
 | Ett nytt eller ändrat kärnflöde | Flödet finns i `flows.json` och `npm run verify` går igenom. |
 
 ## Hålla listan användbar

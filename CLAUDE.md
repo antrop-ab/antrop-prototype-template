@@ -48,7 +48,7 @@ Prototyper byggs ofta av Claude i molnet (projekttrådar i Claude-appen, claude.
 - **Fråga bara om det som kräver Antroparen.** Har Antroparen bett dig jobba självständigt, eller sagt det i projektets instruktioner: gör det som går att ångra och berätta efteråt vad du gjorde och varför. Det gäller också databasändringar på en dev-branch och att lägga in exempeldata.
 - **De här stoppen gäller ändå:** konfidentialitet (riktiga kund- eller persondata, nycklar, interna underlag), radering av data eller projekt, skrivningar till en produktionsdatabas med riktig data, och att skicka något till kunden eller utanför Antrop.
 - **Nätet är begränsat.** Molnmiljön når ofta inte tjänster som `*.neon.tech`, `*.sanity.io` eller `*.vercel.app`, och `gh` kan saknas (git push fungerar ändå). Använd tjänstens MCP om den finns, låt Antroparen göra steget i webbläsaren (till exempel importera repot på vercel.com), eller kör steget på Antroparens dator. Skriv ned i `feedback-till-mallen.md` vad som inte gick.
-- **Det här kräver Antroparens dator (Remote Control):** att skapa ett nytt repo (`gh api user/repos` och `gh repo create` svarar ofta 403 i molnet) och bilder med `antrop-bild` (tjänsten känner inte igen molnets GitHub-inloggning). Starta en Remote Control-session på Antroparens Mac för just det steget och fortsätt sedan i molnet. Finns ingen dator att nå: bygg vidare med platshållarbilder och säg i rapporten vad som väntar.
+- **Det här kräver Antroparens dator (Remote Control):** att skapa ett nytt repo (`gh api user/repos` och `gh repo create` svarar ofta 403 i molnet, men prova `gh api orgs/antrop-ab/repos -F private=true` först), hemligheter i repot (`npm run losenord`, `gh secret set`, `npm run db:connect`: molnet når inte GitHubs hemligheter) och bilder med `antrop-bild` (tjänsten känner inte igen molnets GitHub-inloggning). Starta en Remote Control-session på Antroparens Mac för just det steget och fortsätt sedan i molnet. Finns ingen dator att nå: bygg vidare med platshållarbilder och säg i rapporten vad som väntar.
 - **Vercel utan deploy:** skapar Vercel-MCP:ns `create_git_project` projektet men startar ingen deploy (också när den svarar med ett fel), starta den med `create_deployment`: `name` och `project` som projektet, `gitSource` med `type: "github"`, `org`, `repo` och `ref: "main"`, och `target: "production"`. Kolla sedan med `get_deployment` att den blev klar.
 - **Skärmdumpar** med `npm run screenshots` använder den förinstallerade Chromium, och `--safari` laddar ner WebKit. Innehåll från ett CMS syns bara mot den publicerade länken (`--url`). **Eget testskript med Playwright:** starta webbläsaren med `launchBrowser()` från `scripts/lib/browser.mjs`, inte direkt med `chromium.launch()`, som faller med "Executable doesn't exist" i molnet.
 - **Miljövariabler i molnmiljön** läses bara in när en tråd startar. En nyckel som lagts till under tiden syns först i nästa tråd.
@@ -91,9 +91,9 @@ Ett **nytt flöde eller ett omtag** visas för Antroparen och får ett ja innan 
 Varje kundprojekt ska se ut som kunden. Gör det här **först** i en ny prototyp, innan första vyn byggs:
 
 1. Fråga efter kundens huvudfärg, typsnitt och logga, eller hämta dem ur Figma (`get_variable_defs`) eller kundens webbplats (öppna den i webbläsaren och läs färger och typsnitt ur CSS:en).
-2. `npm run theme -- --primary "#hex" --name "Tjänstens namn" [--font "Namn"] [--radius 0.5] [--neutral warm]`. Skriptet gör ljust och mörkt läge, sidtitel, ikon och diagramfärger, och justerar huvudfärgen om knapptexten blir oläslig. Berätta för Antroparen om den justerades (`--exact` behåller den, `--primary-dark` anger kundens egen färg för mörkt läge).
+2. `npm run theme -- --primary "#hex" --name "Tjänstens namn" --description "En mening om vad den gör" [--font "Namn"] [--logo public/logo.svg] [--radius 0.5] [--neutral warm]`. Skriptet gör ljust och mörkt läge, sidtitel, ikoner, delningsbild och diagramfärger, och justerar huvudfärgen om knapptexten blir oläslig. Berätta för Antroparen om den justerades (`--exact` behåller den, `--primary-dark` anger kundens egen färg för mörkt läge).
 3. Typsnitt som inte finns på Google Fonts och loggan (SVG i `public/`): se `references/theming.md`. Typsnittets licens gäller också den publicerade länken.
-4. Visa `/exempel/komponenter` i ljust och mörkt läge så att Antroparen kan godkänna temat.
+4. Visa `/exempel/komponenter` i ljust och mörkt läge och delningsbilden (`npm run delning`, bilderna i `screenshots/delning/`) så att Antroparen kan godkänna temat.
 5. Kräver kundens varumärke något som `DESIGN.md` avråder från (gradienter, ett eget displaytypsnitt, kantiga hörn): skriv det under *Avsteg för kunden* överst i `DESIGN.md`. Då följer du och impeccable kunden i stället för mallens standard.
 
 ## Så bygger du
@@ -127,6 +127,17 @@ Läs `DESIGN.md` innan du bygger. Det som oftast går fel:
 - **Exempelinnehåll som ser färdigt ut:** trovärdiga påhittade texter, priser och foton (`antrop-bild`, med alt-text som säger att bilden är AI). Platshållare bara för sådant som inte får hittas på, som kontaktuppgifter.
 - **Tillstånd:** tomt, laddar, fel och lyckat, och minst ett undantagsfall i datan. Skillen `break-ui` testar en vy med värsta tänkbara data.
 
+### Delning
+
+Det första kunden ser av en prototyp är ofta förhandsvisningen när länken delas i Teams, Slack, LinkedIn, iMessage, WhatsApp eller ett mejl. Den ska se färdig ut, också när prototypen har lösenord. Mallen gör det mesta: `npm run theme` gör ikonerna (favicon, `icon.svg`, iPhone och Android) och typsnittet till delningsbilden, `app/opengraph-image.tsx` ritar bilden (1200×630) i kundens färg med namn och beskrivning, och `app/layout.tsx` sätter titel, beskrivning, `openGraph`, `twitter`, `metadataBase` (från den publicerade adressen, `lib/site.ts`) och `noindex`. Det här gör du:
+
+- **Namn och beskrivning direkt med temat:** `npm run theme -- --name "Tjänstens namn" --description "En mening om vad den hjälper användaren med"`, ur *Product Purpose* i `PRODUCT.md`. "Prototyp" och mallens beskrivning syns annars för kunden.
+- **En sida som delas för sig** (en inbjudan, en bokning att svara på, en dashboard) får egen titel och canonical med `export const metadata = delning({ title, description, path })`, och vid behov en egen `opengraph-image.tsx` med `delningsbild()` och `egenBild: true` i `delning(...)`.
+- **Inget konfidentiellt i delningsbilden eller beskrivningen.** De syns utan lösenord.
+- **Kontrollera:** `npm run delning` sparar bilden hel, som kvadrat (WhatsApp, iMessage) och liten i `screenshots/delning/`. Lägg dem i chatten med första skissen. `npm run verify` och `npm run ship` larmar om bild, ikoner eller `metadataBase` saknas eller pekar på localhost.
+
+Mer, och reglerna för bilden: `references/delning.md`.
+
 ### Rörelse
 
 `app/motion.css` ger mikroanimationer, lager som glider in och vybyten. Använd `<Link transitionTypes={["nav-forward"]}>` djupare in i flödet och `["nav-back"]` tillbaka. Egen rörelse med `motion`, bara `transform` och `opacity`. Mer i `references/motion.md` och skillen `emil-design-eng`.
@@ -141,6 +152,7 @@ Läs `DESIGN.md` innan du bygger. Det som oftast går fel:
 2. Texter direkt i komponenten är okej i en prototyp. Håll dem korta och i kundens ton (`references/ux-writing.md`). Datum, tider och priser med `lib/format.ts` (svenskt format).
 3. Påhittad data i `data/<område>.ts`, enligt `data/README.md`.
 4. Länka dit med `transitionTypes`.
+   - **Delas sidan för sig** (en länk som skickas till någon): `export const metadata = delning({ title, description, path })` från `lib/delning.tsx`, och en egen `opengraph-image.tsx` om rubriken på bilden ska vara sidans (se "Delning").
 5. Lägg till flödet i `flows.json` och kör `npm run verify`.
 6. **Exemplen tas bort i den här ordningen:** låt Antroparen godkänna temat på `/exempel/komponenter` (skärmdumpar i ljust och mörkt), bygg de egna vyerna, och ta sedan bort `app/exempel/`, `app/api/chat/` (hör bara till chattexemplet), startsidans exempellista och exempelflödena i `flows.json`.
 
@@ -248,7 +260,9 @@ Påminn Antroparen första gången du skriver i filen och när ni avslutar: *"Ja
 |---|---|
 | `npm run setup` | Installerar allt och hämtar senaste shadcn-komponenterna, AI Elements och skills |
 | `npm run dev` | Startar prototypen på localhost:3000 (hämtar AI-nycklar från Vercel vid behov) |
-| `npm run theme -- --primary "#hex"` | Byter till kundens tema (också `--font`, `--radius`, `--neutral`, `--show`, `--reset`) |
+| `npm run theme -- --primary "#hex"` | Byter till kundens tema (också `--name`, `--description`, `--logo`, `--font`, `--radius`, `--neutral`, `--show`, `--reset`) och gör ikonerna och delningsbildens typsnitt |
+| `npm run ikoner` | Gör om ikonerna ur `app/brand.ts` (`-- --logo public/logo.svg` för kundens märke) |
+| `npm run delning` | Kontrollerar delningsbild, titel, ikoner och manifest, och sparar förhandsvisningar i `screenshots/delning/` (`-- --url` för den publicerade länken) |
 | `npm run update` | Uppdaterar paket, komponenter och skills säkert (`--check` visar bara) |
 | `npm run ship -- "meddelande"` | Kontrollerar koden och flödena, sparar, laddar upp och publicerar. Skriver ut länken |
 | `npm run losenord` | Lösenordsskydd för den publicerade prototypen (`-- --av` tar bort det) |
@@ -272,7 +286,10 @@ Det som inte syns direkt:
 app/globals.css           tema per läge (mellan theme:start och theme:end), skuggor
 app/sizing.css            44 px-lagret för kontroller
 app/motion.css            kurvor, mikroanimationer, lager, vybyten
-app/brand.ts              namn och huvudfärg (npm run theme); ikonerna genereras härifrån
+app/brand.ts              namn, beskrivning och färger (npm run theme); ikoner, manifest och delningsbild läser härifrån
+app/opengraph-image.tsx   delningsbilden (1200×630), ritad av lib/delning.tsx; typsnittet i app/_delning/
+lib/site.ts, lib/delning.tsx  publicerad adress (metadataBase) och metadata för sidor som delas
+public/                   ikonerna: favicon.ico, icon.svg, apple-icon.png, Android 192/512/maskable
 app/exempel/              exempel att ta bort när de inte behövs
 components/ui/            shadcn (ändra helst inte), ai-elements/ AI Elements
 components/prototyp/      PageShell, AppBar, AppSheet, ActionMenu och StepProgress

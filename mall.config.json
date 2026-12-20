@@ -10,6 +10,8 @@
     { "source": "https://github.com/shadcn/ui", "skill": "shadcn", "why": "shadcn:s egen skill: CLI, komponenter, formulärmönster, tema" },
     { "source": "https://github.com/pbakaus/impeccable", "why": "designprocess: shape före bygget, critique och audit efteråt" },
     { "source": "https://github.com/emilkowalski/skills", "skill": ["emil-design-eng", "review-animations", "find-animation-opportunities", "mobile-native", "break-ui", "prototype", "animate", "gestures", "learn-taste"], "why": "rörelse och detaljkänsla, gester som följer fingret, stresstest med värsta tänkbara data varianter att bläddra mellan och designrättningar som blir regler (Emil Kowalski, skaparen av Sonner och Vaul)" },
-    { "source": "https://github.com/vercel-labs/agent-skills", "skill": ["web-design-guidelines", "vercel-react-view-transitions"], "why": "Vercels gränssnittsregler och vybyten i Next.js" }
+    { "source": "https://github.com/vercel-labs/agent-skills", "skill": ["web-design-guidelines", "vercel-react-view-transitions"], "why": "Vercels gränssnittsregler och vybyten i Next.js" },
+    { "source": "https://github.com/tushaarmehtaa/tushar-skills", "skill": "social-sharing", "why": "delning: kontrakt per sida (titel, bild, canonical), Next.js opengraph-image och kontroll av den publicerade länken" },
+    { "source": "https://github.com/kostja94/marketing-skills", "skill": "favicon-generator", "why": "ikonerna: favicon.ico, icon.svg med mörkt läge, apple-icon utan rundade hörn, Android 192/512 och maskable" }
   ]
 }

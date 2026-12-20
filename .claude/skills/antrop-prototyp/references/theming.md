@@ -13,8 +13,10 @@ Målet: prototypen ska se ut som kunden på fem minuter, utan att någon kompone
 | Typsnitt | `app/fonts.ts` | `--font "Namn"` och `--heading-font "Namn"` (Google Fonts). Kundens egna: se "Typsnitt" nedan |
 | Kontrollernas storlek | `app/sizing.css` | Variablerna i `:root` (sällan) |
 | Skuggor | `@theme` i `globals.css` | För hand (sällan) |
-| Namn (sidtitel, hemskärmen) | `app/brand.ts` | `--name "Kundens tjänst"` |
-| Ikon (flik, hemskärmen) | `app/icon.tsx`, `app/apple-icon.tsx` | Följer `--primary` och `--name` automatiskt. Kundens riktiga ikon: ersätt filerna med `app/icon.png` och `app/apple-icon.png` |
+| Namn (sidtitel, hemskärmen, delning) | `app/brand.ts` | `--name "Kundens tjänst"` |
+| Beskrivning (delning, sökresultat) | `app/brand.ts` | `--description "En mening om vad tjänsten gör"` |
+| Ikoner (flik, hemskärmen på iPhone och Android) | `public/favicon.ico`, `icon.svg`, `apple-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png` | Görs av skriptet ur `--primary`, `--name` och typsnittet. Kundens märke: `--logo public/logo.svg`. Ändrat `brand.ts` för hand: `npm run ikoner` |
+| Delningsbild | `app/opengraph-image.tsx` | Följer temat automatiskt. Se [delning.md](delning.md) |
 | Logga | `public/` | Lägg SVG där, använd med `next/image` eller inline |
 
 Blocket mellan `theme:start` och `theme:end` skrivs över av skriptet. Ändra aldrig i det för hand, använd skriptet.

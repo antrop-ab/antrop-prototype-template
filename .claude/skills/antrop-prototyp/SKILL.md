@@ -1,6 +1,6 @@
 ---
 name: antrop-prototyp
-description: Antrops sätt att bygga prototyper i kundprojekt med Next.js, shadcn/ui och Vercel. Använd när en vy, ett flöde eller en AI-funktion ska byggas eller granskas i den här mallen, när kundens tema (färger, typsnitt, logga) ska sättas, när texter i gränssnittet skrivs, när rörelse eller animationer ska läggas till, eller när exempeldata behövs. Trigger: "bygg en vy", "gör en prototyp", "kundens färger", "tema", "skriv texterna", "animation", "exempeldata", "AI-funktion", "chatt", "databas", "spara på riktigt", "Neon", "dashboard", "diagram", "insikter", "publicera".
+description: Antrops sätt att bygga prototyper i kundprojekt med Next.js, shadcn/ui och Vercel. Använd när en vy, ett flöde eller en AI-funktion ska byggas eller granskas i den här mallen, när kundens tema (färger, typsnitt, logga) ska sättas, när texter i gränssnittet skrivs, när rörelse eller animationer ska läggas till, eller när exempeldata behövs. Trigger: "bygg en vy", "gör en prototyp", "kundens färger", "tema", "skriv texterna", "animation", "exempeldata", "AI-funktion", "chatt", "databas", "spara på riktigt", "Neon", "dashboard", "diagram", "insikter", "publicera", "delningsbild", "og-bild", "favicon", "ikon", "förhandsvisning när länken delas".
 ---
 
 # Antrops prototyper
@@ -17,6 +17,7 @@ Den här skillen kompletterar `CLAUDE.md` och `DESIGN.md` med fördjupning. Läs
 | Exempeldata och delat tillstånd mellan sidor | [references/data.md](references/data.md) |
 | Spara på riktigt: databas (Neon), schema, inloggning, koppling till Vercel | [references/backend.md](references/backend.md) |
 | Insiktsdashboards: nyckeltal, diagram, filter, citat, siffror som stämmer | [references/dashboards.md](references/dashboards.md) |
+| Delning: delningsbild, ikoner, titel och beskrivning när länken delas, bakom lösenord också | [references/delning.md](references/delning.md) |
 | Visa prototypen: skärmdumpar, användartester, kunden | [references/presenting.md](references/presenting.md) |
 | Kontrollera i Safari på iPhone: simulatorn, WebKit, kända fällor | [references/ios-safari.md](references/ios-safari.md) |
 | Kontroller som en ändring utlöser (databas, AI, Safari-fällor, färger, data) | [references/kontroller.md](references/kontroller.md) |
@@ -32,3 +33,4 @@ Står i `CLAUDE.md`, så att det bara finns på ett ställe: "Innan du designar"
 - tomt, laddar och fel är hanterade där de kan uppstå
 - texterna är korta, konkreta och i kundens ton (kör `avoid-ai-swedish` på längre svenska texter)
 - inga hårdkodade färger, inga emojis, inga kort i kort
+- en sida som ska delas för sig har egen titel, beskrivning och canonical (`delning()`), och vid behov egen delningsbild (se `references/delning.md`)

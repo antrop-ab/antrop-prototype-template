@@ -2,6 +2,7 @@ import Link from "next/link"
 import { ChevronRight, MessageSquareText, Palette } from "lucide-react"
 
 import { PageShell } from "@/components/prototyp/page-shell"
+import { delning } from "@/lib/delning"
 import {
   Item,
   ItemActions,
@@ -12,19 +13,24 @@ import {
   ItemTitle,
 } from "@/components/ui/item"
 
+// Det som syns när länken till startsidan delas. Namn och beskrivning: npm run theme.
+export const metadata = delning({ path: "/" })
+
 // Startsidan i en ny prototyp. Ersätt den med prototypens första vy.
 const examples = [
   {
     href: "/exempel/komponenter",
     icon: Palette,
     title: "Komponenter och tema",
-    description: "Se kundens färger, typsnitt och storlekar på riktiga komponenter.",
+    description:
+      "Se kundens färger, typsnitt och storlekar på riktiga komponenter.",
   },
   {
     href: "/exempel/chatt",
     icon: MessageSquareText,
     title: "AI-chatt",
-    description: "Ett fungerande exempel med AI Elements och Vercel AI Gateway.",
+    description:
+      "Ett fungerande exempel med AI Elements och Vercel AI Gateway.",
   },
 ]
 
@@ -42,7 +48,10 @@ export default function Home() {
           {examples.map(({ href, icon: Icon, title, description }) => (
             <Item key={href} asChild variant="outline" className="-mx-px">
               <Link href={href} transitionTypes={["nav-forward"]}>
-                <ItemMedia variant="icon" className="size-10 rounded-lg bg-primary-soft text-primary-soft-foreground">
+                <ItemMedia
+                  variant="icon"
+                  className="size-10 rounded-lg bg-primary-soft text-primary-soft-foreground"
+                >
                   <Icon />
                 </ItemMedia>
                 <ItemContent>
