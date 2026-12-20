@@ -43,7 +43,7 @@ Mallen gör det mesta automatiskt. Det här är vad som händer, var det bor och
 
 - 1200×630 (1,91:1), PNG, under 300 kB. WhatsApp visar ofta ingen bild över 300 kB. `delningsbild()` ger cirka 40 kB.
 - Rubriken ska gå att läsa när bilden är 400 px bred (en rad i Slack på telefonen). Det betyder minst cirka 54 px text i full storlek.
-- Allt viktigt inom den mittersta kvadraten (630×630). WhatsApp och iMessage beskär ibland till en kvadrat. Former i kanterna får gärna försvinna.
+- Allt viktigt inom den mittersta kvadraten (630×630). Slack visar bilden som en liten kvadrat bredvid texten, och WhatsApp och iMessage beskär ibland likadant. Former i kanterna får gärna försvinna.
 - Kundens färg och typsnitt, inte mallens. Inga påhittade siffror, citat eller kundlogotyper i bilden.
 - Bilden har ingen mörk variant: den har sin egen bakgrund i kundens färg, så den syns lika bra i ljusa och mörka appar. Ikonen i fliken (`icon.svg`) byter färg i mörkt läge.
 - Konfidentiellt innehåll hör inte hemma i delningsbilden, inte heller bakom lösenordet: bilden, titeln och beskrivningen syns för den som har länken.
@@ -52,4 +52,4 @@ Mallen gör det mesta automatiskt. Det här är vad som händer, var det bor och
 
 - `npm run verify` och `npm run delning` kontrollerar lokalt att titel, beskrivning, delningsbild, ikoner och manifest finns och svarar rätt. `npm run delning` sparar också bilden hel, beskuren till kvadrat och liten i `screenshots/delning/`. Titta på dem och lägg dem i chatten.
 - `npm run ship` stoppar om bilden eller ikonerna saknas, varnar om prototypen fortfarande heter "Prototyp", och läser den publicerade länken som Slack gör efteråt. Pekar `og:image` på localhost är det ett fel.
-- Före kund: klistra in länken i [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/) eller [opengraph.xyz](https://www.opengraph.xyz/), och skicka den till dig själv i Slack eller Teams. Plattformarna minns en gammal förhandsvisning: LinkedIn uppdateras med Post Inspector, Slack efter ungefär en timme, eller med `?v=2` sist i länken.
+- Före kund: klistra in länken i [LinkedIn Post Inspector](https://www.linkedin.com/post-inspector/) (fungerar också bakom lösenordet; opengraph.xyz gör det inte), och skicka den till dig själv i Slack eller Teams. Plattformarna minns en gammal förhandsvisning: LinkedIn uppdateras med Post Inspector, Slack efter ungefär en timme, eller med `?v=2` sist i länken.

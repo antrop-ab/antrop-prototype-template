@@ -119,7 +119,7 @@ export async function checkShare(base, { published = false, timeout = 60_000 } =
   // robots.txt får inte stoppa delningsrobotarna (LinkedIn följer den).
   try {
     const res = await get(`${root}/robots.txt`);
-    if (res.status === 200 && /User-agent:\s*\*[\s\S]*?Disallow:\s*\/\s*$/im.test(await res.text()))
+    if (res.status === 200 && blocksEveryone(await res.text()))
       errors.push("robots.txt stoppar alla robotar: LinkedIn och flera andra visar då ingen förhandsvisning. Använd noindex i stället (app/robots.ts).");
   } catch {}
 
@@ -134,6 +134,28 @@ export function printShare({ errors, warnings, ok }, label = "Delning") {
   for (const w of warnings) console.log(`  ! ${w}`);
   if (!errors.length) console.log(`  ✓ ${ok.join(", ")}, ikoner och manifest`);
   return errors.length === 0;
+}
+
+/** Om gruppen för `User-agent: *` i robots.txt har `Disallow: /`. Andra robotars grupper räknas inte. */
+function blocksEveryone(text) {
+  let agents = [];
+  let inRules = false;
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.replace(/#.*/, "").trim();
+    const m = /^([a-z-]+)\s*:\s*(.*)$/i.exec(line);
+    if (!m) continue;
+    const key = m[1].toLowerCase();
+    const value = m[2].trim();
+    if (key === "user-agent") {
+      if (inRules) agents = [];
+      inRules = false;
+      agents.push(value);
+    } else {
+      inRules = true;
+      if (key === "disallow" && value === "/" && agents.includes("*")) return true;
+    }
+  }
+  return false;
 }
 
 function parseHead(html) {
