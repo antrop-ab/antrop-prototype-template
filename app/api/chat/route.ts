@@ -7,7 +7,7 @@ import {
   type UIMessage,
 } from "ai"
 
-import { isGatewayConfigured, MODEL } from "@/lib/ai"
+import { isGatewayConfigured, model } from "@/lib/ai"
 
 // Chattar kan ta tid. Vercel Functions tillåter upp till 300 sekunder.
 export const maxDuration = 60
@@ -35,7 +35,7 @@ export async function POST(req: Request) {
   }
 
   const result = streamText({
-    model: MODEL,
+    model: await model(),
     system:
       "Du är en hjälpsam assistent i en klickbar prototyp. Svara kort, konkret och på svenska om användaren skriver på svenska.",
     messages: await convertToModelMessages(messages),

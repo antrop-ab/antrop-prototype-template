@@ -145,7 +145,7 @@ Läs `DESIGN.md` innan du bygger. Det som oftast går fel:
 
 ### AI-funktioner
 
-AI SDK, AI Elements och Vercel AI Gateway finns på plats (exempel: `app/exempel/chatt`, `app/api/chat/route.ts`). Läs `references/ai-features.md` innan du bygger. Det viktigaste: utan Vercel-koppling ger routen ett exempelsvar som är tydligt märkt i gränssnittet (`isGatewayConfigured()`), modeller väljs i `lib/ai.ts` och kollas mot https://vercel.com/ai-gateway/models, och inga nycklar skrivs i koden eller i chatten. Aktuellt API står i `node_modules/ai/docs/`.
+AI SDK, AI Elements och Vercel AI Gateway finns på plats (exempel: `app/exempel/chatt`, `app/api/chat/route.ts`). Läs `references/ai-features.md` innan du bygger. Det viktigaste: utan Vercel-koppling ger routen ett exempelsvar som är tydligt märkt i gränssnittet (`isGatewayConfigured()`), `lib/ai.ts` väljer alltid senaste Sonnet (`model()`), Haiku (`fastModel()`) och Opus (`strongModel()`), så skriv inga versionsnummer i koden, och inga nycklar skrivs i koden eller i chatten. Aktuellt API står i `node_modules/ai/docs/`.
 
 ### Next.js 16
 
