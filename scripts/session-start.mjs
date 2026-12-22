@@ -27,8 +27,8 @@ try {
   if (!existsSync(".claude/skills/shadcn") || !existsSync(".claude/skills/impeccable")) {
     notes.push(
       cloud
-        ? "Skills saknas: kör `npm run update -- --skills` och läs dem sedan som filer i `.claude/skills/<namn>/`. Molnsession: ingen omstart behövs eller går att göra."
-        : "Skills saknas: kör `npm run update -- --skills` och be sedan designern starta en ny chatt i mappen.",
+        ? "Skills saknas: kör `npm run update -- --skills` (syns de inte i din lista: läs dem som filer i `.claude/skills/<namn>/`). Molnsession: ingen omstart behövs eller går att göra."
+        : "Skills saknas: kör `npm run update -- --skills` (de laddas direkt, ingen ny chatt behövs).",
     );
   }
   if (cloud) {
@@ -36,15 +36,13 @@ try {
   }
   const pkgName = JSON.parse(readFileSync("package.json", "utf8")).name;
   if (pkgName === "antrop-prototype-template" && !/antrop-prototype-template$/.test(process.cwd())) {
-    const skillsLoaded = existsSync(".claude/skills/shadcn") && existsSync(".claude/skills/impeccable");
     notes.push(
       "Det här är en ny prototyp som inte har körts med `npm run setup` än. Kör det först (det hämtar senaste komponenterna och ger prototypen ett eget namn)." +
-        (skillsLoaded || cloud ? " Ingen omstart behövs efter setup." : ""),
+        " Ingen omstart behövs efter setup.",
     );
   }
-  if (!existsSync(".vercel/project.json")) {
-    notes.push("Inte kopplad till Vercel än. Det görs första gången prototypen publiceras (`npm run ship`).");
-  } else if (!existsSync(".env.local") || Date.now() - statSync(".env.local").mtimeMs > 12 * 3_600_000) {
+  // Bara den som kört `npm run vercel:link` (eget Vercel-konto) har nycklar att hämta. Publiceringen behöver det inte.
+  if (existsSync(".vercel/project.json") && (!existsSync(".env.local") || Date.now() - statSync(".env.local").mtimeMs > 12 * 3_600_000)) {
     notes.push("Nycklarna i .env.local kan vara gamla. `npm run dev` hämtar nya automatiskt, eller kör `npm run env`.");
   }
   const feedback = existsSync("feedback-till-mallen.md") ? readFileSync("feedback-till-mallen.md", "utf8") : "";

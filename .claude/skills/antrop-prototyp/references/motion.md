@@ -12,7 +12,7 @@ För omdöme: skillen **`emil-design-eng`** (Emil Kowalski, som gjort Sonner och
 | Fokusringar tonar in | Automatiskt |
 | Switchens tumme glider | Automatiskt |
 | Sheet glider in hela vägen med iOS-kurvan, ut snabbare | Automatiskt |
-| Drawer (Vaul) med dra-för-att-stänga | `Drawer`-komponenten |
+| Lager med dra-för-att-stänga | `AppSheet` i `components/prototyp/` |
 | Dialoger skalas upp från 96 % | Automatiskt |
 | Menyer och popovers öppnas från sitt ankare | Automatiskt |
 | Toasts (Sonner) | `toast("Sparat")` |
@@ -79,5 +79,5 @@ import { AnimatePresence, motion } from "motion/react"
 
 ## Mobil
 
-- Lager nedifrån på mobil: `Drawer`, inte `Dialog`. Använd `useIsMobile()` från `hooks/use-mobile.ts` för att välja.
+- Lager: `AppSheet`, som glider upp nedifrån på mobilen och blir en dialog på desktop (se `components.md`).
 - `mobile-native`-skillen fixar det som får en webbapp att kännas som en webbsida på telefonen (tap-blink, 100vh, zoom i fält, notch).

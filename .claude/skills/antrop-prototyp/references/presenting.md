@@ -36,8 +36,8 @@ Vill Antroparen ha bilderna i Figma: Figma-pluginen kan skriva in dem, eller byg
 
 ## Publicering som krånglar
 
-- **Fastnar Vercels byggkö:** bygg på datorn och ladda upp bygget: `npx vercel@latest build --prod` och sedan `npx vercel@latest deploy --prebuilt --prod`.
-- **Lagringstid:** gamla versioner kostar lagring. Be Antroparen sätta kortaste möjliga tid under Settings → Security → Deployment Retention Policy på vercel.com, en gång per projekt.
+- **Fastnar eller misslyckas publiceringen:** läs loggen i fliken *Actions* på GitHub och kör om workflowet `publicera` där (*Run workflow*).
+- **Lagringstid:** gamla versioner kostar lagring. Den som förvaltar Antrops Vercel sätter kortaste möjliga tid under Settings → Security → Deployment Retention Policy, en gång per projekt.
 
 ## Claude i GitHub
 

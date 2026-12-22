@@ -110,8 +110,7 @@ Fler i [CLAUDE.md](CLAUDE.md).
 ## För den som förvaltar mallen
 
 - **Feedback** kommer som ärenden i [mallens repo](https://github.com/antrop-ab/antrop-prototype-template/issues), skickade med `npm run feedback -- --send`. Ett fel som hänt i minst två prototyper och går att känna igen i en ändring blir en punkt i `references/kontroller.md` (eller en rättning i mallen, som är bättre). Ett fel som hänt en gång väntar. Rensa `kontroller.md` och `CLAUDE.md` med jämna mellanrum: ta bort det som mallen nu förhindrar, så att listorna stannar korta nog att följas.
-- **Vercel-team:** sätt `vercelScope` i `mall.config.json` till Antrops team när det finns, så hamnar alla prototyper där. Med ett team på Pro-planen kan privata repon i `antrop-ab` kopplas så att varje push publiceras, och AI Gateway faktureras samlat.
-- **Vercels GitHub-app** behöver vara installerad för `antrop-ab` för att push ska publicera automatiskt. Utan den publicerar `npm run ship` direkt från datorn i stället.
+- **Publiceringen** görs av det gemensamma workflowet i `antrop-ab/.github` med organisationens `VERCEL_TOKEN`. Varken Vercels GitHub-app eller egna Vercel-konton behövs. `vercelScope` i `mall.config.json` används bara av `npm run vercel:link` (eget konto, för riktig AI lokalt).
 - **Claude i GitHub:** installera [Claudes GitHub-app](https://github.com/apps/claude) för `antrop-ab` en gång. Varje repo behöver sedan hemligheten `CLAUDE_CODE_OAUTH_TOKEN` (`npm run github:claude`).
 - **Skills** läggs till eller tas bort i `mall.config.json`. De hämtas färska vid varje setup och update och checkas inte in, utom `antrop-prototyp`.
 - **Mallen själv** uppdateras genom att köra `npm run update -- --fresh` här, granska och committa. Kontrollera `/exempel/komponenter` i ljust och mörkt läge efteråt.

@@ -2,12 +2,13 @@
 
 Mallen har AI SDK (`ai`, `@ai-sdk/react`), AI Elements och Vercel AI Gateway. Ett fungerande exempel finns i `app/exempel/chatt/page.tsx` och `app/api/chat/route.ts`.
 
-**API:et ändras ofta.** Läs `node_modules/ai/docs/` (till exempel `04-ai-sdk-ui` för `useChat` och `03-ai-sdk-core` för `generateText`) innan du skriver ny AI-kod. Skillen `ai-sdk` i Vercel-pluginen hjälper också.
+**API:et ändras ofta.** Läs `node_modules/ai/docs/` (till exempel `04-ai-sdk-ui` för `useChat` och `03-ai-sdk-core` för `generateText`) innan du skriver ny AI-kod.
 
 ## Modeller och nycklar
 
-- Modellen anges som en sträng `"leverantör/modell"` i `lib/ai.ts` och går via AI Gateway. Byt leverantör utan att byta kod.
-- **Kolla att modellen finns** innan du använder den: `curl -s https://ai-gateway.vercel.sh/v1/models | grep anthropic/`. Modellnamn ändras ofta.
+- **Alltid senaste versionen, inga versionsnummer i koden.** `lib/ai.ts` slår upp den i AI Gateways modellista (sparas ett dygn): `await model()` ger Sonnet (standard), `await fastModel()` Haiku (snabbt och billigt) och `await strongModel()` Opus (svåra uppgifter, dyrast).
+- **Lås modellen när svaren måste vara jämförbara**, till exempel under en omgång användartester: `AI_MODEL`, `AI_FAST_MODEL` eller `AI_STRONG_MODEL` (på den publicerade länken som hemligheten `ENV_AI_MODEL` och så vidare). Namnen, även från andra leverantörer, står på https://vercel.com/ai-gateway/models.
+- **Modellerna tänker innan de svarar**, och det räknas mot `maxOutputTokens`. Sätt gränsen med marginal (minst 4 000), annars kan svaret klippas eller bli tomt.
 - **Nycklar:** på den publicerade länken autentiseras AI Gateway automatiskt (OIDC, Antrops gemensamma Vercel), så riktig AI fungerar där utan nyckel. Lokalt visar routen exempelsvaret, eftersom ingen behöver vara inloggad på Vercel. Den som har ett eget Vercel-konto med projektet kan hämta en token med `npm run vercel:link` och `npm run env`. Be aldrig om en API-nyckel i chatten och skriv aldrig nycklar i koden.
 - Får du felet att AI Gateway saknar behörighet på den publicerade länken: be den som förvaltar Antrops Vercel kontrollera att AI Gateway är aktiverat för teamet.
 
@@ -17,7 +18,7 @@ Mallen har AI SDK (`ai`, `@ai-sdk/react`), AI Elements och Vercel AI Gateway. Et
 |---|---|
 | Chatt eller assistent | `useChat` + `streamText` + AI Elements (`Conversation`, `Message`, `PromptInput`) |
 | Fylla i ett formulär från fritext | `generateText` med `output` och ett zod-schema, i en server action eller route |
-| Förslag medan man skriver | `FAST_MODEL`, kort prompt, debounce 300 ms |
+| Förslag medan man skriver | `fastModel()`, kort prompt, debounce 300 ms |
 | Sammanfatta eller omformulera | `streamText` och `MessageResponse` för att visa markdown medan den strömmar |
 | Klassa eller sortera | `generateText` med `output` som enum |
 | Verktyg (hämta data, räkna) | `tool()` med zod-schema, visa anropet med `Tool` från AI Elements |
@@ -28,10 +29,10 @@ Strukturerade svar (kolla exakt API i `node_modules/ai/docs/`):
 ```ts
 import { generateText, Output } from "ai"
 import { z } from "zod"
-import { FAST_MODEL } from "@/lib/ai"
+import { fastModel } from "@/lib/ai"
 
 const { output } = await generateText({
-  model: FAST_MODEL,
+  model: await fastModel(),
   output: Output.object({
     schema: z.object({
       kategori: z.enum(["faktura", "leverans", "reklamation", "övrigt"]),
@@ -91,6 +92,7 @@ gh secret set ENV_PROTOTYP_ANTHROPIC_KEY -R antrop-ab/<repo>   # Antroparen klis
 // app/api/<namn>/route.ts
 import { createAnthropic } from "@ai-sdk/anthropic"
 import { generateText } from "ai"
+import { model } from "@/lib/ai"
 
 const key = process.env.PROTOTYP_ANTHROPIC_KEY
 const anthropic = key ? createAnthropic({ apiKey: key }) : null
@@ -100,9 +102,11 @@ export async function POST(req: Request) {
   if (!anthropic) {
     return Response.json({ text: "Exempelsvar, AI är inte kopplad.", example: true })
   }
-  const { text } = await generateText({ model: anthropic("claude-sonnet-5"), prompt, maxOutputTokens: 800 })
+  // "anthropic/claude-sonnet-X.Y" i AI Gateway heter "claude-sonnet-X-Y" hos Anthropic.
+  const id = (await model()).replace("anthropic/", "").replaceAll(".", "-")
+  const { text } = await generateText({ model: anthropic(id), prompt, maxOutputTokens: 4000 })
   return Response.json({ text })
 }
 ```
 
-Modellnamnet skrivs här utan `anthropic/` framför, till skillnad från AI Gateway. Kolla aktuella namn och API i `node_modules/@ai-sdk/anthropic/` och `node_modules/ai/docs/`. I molnet läses en ny miljövariabel in först i nästa tråd.
+Kolla aktuellt API i `node_modules/@ai-sdk/anthropic/` och `node_modules/ai/docs/`. I molnet läses en ny miljövariabel in först i nästa tråd.

@@ -1,11 +1,35 @@
 // Modeller för AI-funktioner i prototypen. Anropen går via Vercel AI Gateway:
 // på Vercel autentiseras de automatiskt (OIDC), lokalt via `npm run env`.
-// Byt modell här eller med miljövariabeln AI_MODEL. Kolla vilka som finns:
-// https://vercel.com/ai-gateway/models
-export const MODEL = process.env.AI_MODEL ?? "anthropic/claude-sonnet-5"
+//
+// Inga versionsnummer här: funktionerna slår upp den senaste versionen i AI Gateways
+// modellista, så prototypen följer med när Anthropic släpper en ny modell.
+//
+//   model: await model()         Sonnet, standard
+//   model: await fastModel()     Haiku, snabb och billig: sammanfattningar, klassning, förslag
+//   model: await strongModel()   Opus, svåra uppgifter: långa analyser, resonemang i flera steg
+//
+// Ska en prototyp stå still på en viss modell (till exempel under ett användartest):
+// sätt AI_MODEL, AI_FAST_MODEL eller AI_STRONG_MODEL till ett namn ur listan.
+export const model = async () => process.env.AI_MODEL || latestClaude("sonnet")
+export const fastModel = async () => process.env.AI_FAST_MODEL || latestClaude("haiku")
+export const strongModel = async () => process.env.AI_STRONG_MODEL || latestClaude("opus")
 
-// Snabb och billig modell för små uppgifter: sammanfattningar, klassning, förslag.
-export const FAST_MODEL = process.env.AI_FAST_MODEL ?? "anthropic/claude-haiku-4.5"
+type GatewayModel = { id: string; released?: number }
+
+/** Senast släppta modellen i en Claude-familj, till exempel "anthropic/claude-sonnet-<version>". */
+async function latestClaude(family: "sonnet" | "haiku" | "opus"): Promise<string> {
+  // Öppen lista, ingen nyckel behövs. Next.js sparar svaret ett dygn.
+  const response = await fetch("https://ai-gateway.vercel.sh/v1/models", {
+    next: { revalidate: 86_400 },
+    signal: AbortSignal.timeout(10_000),
+  })
+  if (!response.ok) throw new Error(`AI Gateways modellista svarade ${response.status}`)
+  const { data }: { data: GatewayModel[] } = await response.json()
+  // Bara "claude-<familj>-<version>": inte varianter som -batch och -fast.
+  const versions = data.filter((m) => new RegExp(`^anthropic/claude-${family}-[\\d.]+$`).test(m.id))
+  if (versions.length === 0) throw new Error(`Hittade ingen Claude-modell i familjen ${family}`)
+  return versions.reduce((a, b) => ((b.released ?? 0) > (a.released ?? 0) ? b : a)).id
+}
 
 /**
  * Finns en nyckel till AI Gateway? På Vercel alltid (OIDC), lokalt efter `npm run env`.

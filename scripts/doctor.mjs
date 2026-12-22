@@ -75,9 +75,9 @@ if (gh) {
 }
 
 const vercelWho = run("npx", ["-y", "vercel@latest", "whoami"], { timeout: 60_000 });
-check("Inloggad på Vercel", !!vercelWho, vercelWho?.split("\n").pop(), {
+check("Inloggad på Vercel (valfritt)", !!vercelWho, vercelWho?.split("\n").pop(), {
   required: false,
-  fix: "Behövs för att publicera och för AI-funktioner. Kör: npx vercel login",
+  fix: "behövs inte: prototyper publiceras via GitHub Actions. Bara för riktig AI lokalt med eget Vercel-konto: npx vercel login",
 });
 
 // Prototypen
