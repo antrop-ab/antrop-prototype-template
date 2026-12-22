@@ -50,7 +50,7 @@ if (!slug) {
   if (out !== null) say(`Varje push till ${slug} publiceras nu automatiskt.`);
   else
     say(
-      "Kunde inte koppla GitHub-repot automatiskt. npm run ship publicerar ändå direkt via Vercel.\n" +
+      "Kunde inte koppla GitHub-repot automatiskt. Det behövs inte: npm run ship publicerar via GitHub Actions.\n" +
         "Vill du att varje push publiceras: installera Vercels GitHub-app för organisationen (se docs/kom-igang.md).",
     );
 }

@@ -62,7 +62,7 @@ if (!checkOnly) {
 
 say(`\n${summary.length ? summary.map((s) => `- ${s}`).join("\n") : "Inget att uppdatera."}`);
 if (!checkOnly && summary.some((s) => s.startsWith("Skills"))) {
-  say("\nNya eller uppdaterade skills laddas när Claude startas om i den här mappen (ny chatt).");
+  say("\nNya eller uppdaterade skills laddas direkt i en chatt som startades i den här mappen (syns de inte: /reload-skills).");
 }
 
 // ---------------------------------------------------------------------------

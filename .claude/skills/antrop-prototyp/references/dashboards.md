@@ -40,7 +40,7 @@ Egna färger utanför temat: kör dataviz validator mot båda lägena innan de a
 - **Legend** när det finns två serier eller fler. Direkta etiketter på några punkter, inte på alla.
 - **Visa n.** Små grupper får en synlig siffra (*"n = 7"*). Under 30 svar: visa antal i stället för procent, eller båda.
 - **Text i textfärger** (`foreground`, `muted-foreground`), aldrig i seriens färg.
-- **Desktop först** för dashboards som läses vid en dator, men den ska gå att läsa på 375 px (diagram under varandra, filtren i en `Drawer`).
+- **Desktop först** för dashboards som läses vid en dator, men den ska gå att läsa på 375 px (diagram under varandra, filtren i ett `AppSheet`).
 
 ## Data
 

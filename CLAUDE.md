@@ -29,27 +29,26 @@ Hooken `scripts/session-start.mjs` skriver rader som börjar med `[Antrop-mall]`
 
 1. **Saknas `node_modules/`?** Kör `npm run setup`. Saknas `node` eller `git`: se `references/ny-dator.md`.
 2. **Svarar MCP-servrarna?** `shadcn`, `next-devtools` och `vercel`, och via plugin `figma` (`mobbin` är valfri). De kan vara *deferred*: sök med `ToolSearch` innan du drar slutsatsen att de saknas. Kräver en server inloggning kan du inte logga in åt Antroparen: be hen göra det via kopplingarna i Claude-appen och starta en ny chatt.
-3. **Finns skills?** `.claude/skills/` ska ha `antrop-prototyp`, `shadcn`, `impeccable`, `emil-design-eng` med flera. Saknas de: `npm run update -- --skills`, sedan omstart.
+3. **Finns skills?** `.claude/skills/` ska ha `antrop-prototyp`, `shadcn`, `impeccable`, `emil-design-eng` med flera. Saknas de: `npm run update -- --skills`. De laddas direkt i en chatt som startades i mappen (syns de inte: `/reload-skills`).
 
-**Obligatoriskt stopp när omstart behövs.** Skills, MCP-servrar och plugins laddas bara när Claude startar i mallens mapp. Omstart behövs om du klonade prototypen i den här sessionen (du startades inte i dess mapp), eller om `npm run setup` avslutar med "starta en ny chatt" (skills saknades). Då: **bygg ingenting än.** Skriv ungefär:
+**Obligatoriskt stopp när omstart behövs.** Mallens MCP-servrar, plugins och hook laddas bara när Claude startar i mallens mapp. Omstart behövs om mallen hämtades under den här sessionen (du startades i en annan mapp, eller i en tom). Då: **bygg ingenting än.** Skriv ungefär:
 
 > Nu är mallen på plats. För att jag ska kunna använda shadcn:s dokumentation, designskills och Figma behöver jag startas om i mappen. Starta en ny chatt i Claude-appen och välj mappen `<sökväg>`. Klistra sedan in:
 > *"<Antroparens beställning i en mening>. Mallen är installerad och jag har startat om."*
 
-Fyll i sökvägen och beställningen själv. Fortsätt utan omstart bara om Antroparen uttryckligen ber om det. Säger setup att skills redan fanns och du startades i mappen behövs ingen omstart: fortsätt direkt, också vid ett autonomt bygge.
+Fyll i sökvägen och beställningen själv. Fortsätt utan omstart bara om Antroparen uttryckligen ber om det. Fanns mallen redan i mappen när du startades behövs ingen omstart, inte heller när setup hämtat nya skills: fortsätt direkt, också vid ett autonomt bygge.
 
-Fortsätter du utan omstart: läs skills som filer (`.claude/skills/<namn>/SKILL.md` och dess `reference/`), och komponenternas kod i `components/ui/` i stället för shadcn-MCP:n. **I molnet gäller stoppet aldrig**, se nästa avsnitt.
+Fortsätter du utan omstart: läs skills som inte syns i din lista som filer (`.claude/skills/<namn>/SKILL.md` och dess `reference/`), och komponenternas kod i `components/ui/` i stället för shadcn-MCP:n. **I molnet gäller stoppet aldrig**, se nästa avsnitt.
 
 ## Molnsessioner och autonomt arbete
 
-Prototyper byggs ofta av Claude i molnet (projekttrådar i Claude-appen, claude.ai/code), där Antroparen kan vara borta i timmar. Hooken säger till när du kör i molnet (`CLAUDE_CODE_REMOTE`).
+Prototyper byggs ofta av Claude i molnet (projekttrådar i Claude-appen, claude.ai/code), där Antroparen kan vara borta i timmar. Du kör i molnet när `CLAUDE_CODE_REMOTE` är `true`. Projekttrådar kör inte hooken och laddar inte `.mcp.json`: gå igenom punkt 1 och 3 ovan själv, använd kopplingarna (connectors) som finns i tråden och `npx shadcn@latest docs <komponent>` i stället för shadcn-MCP:n.
 
-- **Ingen omstart.** Det går inte att starta om i mappen. Kör `npm run setup` (eller `npm run update -- --skills` om bara skills saknas) och läs skills som filer.
+- **Ingen omstart.** Det går inte att starta om i mappen. Kör `npm run setup` (eller `npm run update -- --skills` om bara skills saknas). Använd skills som vanligt, och läs dem som filer om de inte syns i din lista.
 - **Fråga bara om det som kräver Antroparen.** Har Antroparen bett dig jobba självständigt, eller sagt det i projektets instruktioner: gör det som går att ångra och berätta efteråt vad du gjorde och varför. Det gäller också databasändringar på en dev-branch och att lägga in exempeldata.
 - **De här stoppen gäller ändå:** konfidentialitet (riktiga kund- eller persondata, nycklar, interna underlag), radering av data eller projekt, skrivningar till en produktionsdatabas med riktig data, och att skicka något till kunden eller utanför Antrop.
-- **Nätet är begränsat.** Molnmiljön når ofta inte tjänster som `*.neon.tech`, `*.sanity.io` eller `*.vercel.app`, och `gh` kan saknas (git push fungerar ändå). Använd tjänstens MCP om den finns, låt Antroparen göra steget i webbläsaren (till exempel importera repot på vercel.com), eller kör steget på Antroparens dator. Skriv ned i `feedback-till-mallen.md` vad som inte gick.
+- **Nätet är begränsat.** Molnmiljön når ofta inte tjänster som `*.neon.tech`, `*.sanity.io` eller `*.vercel.app`, och `gh` kan saknas (git push fungerar ändå). Använd tjänstens MCP om den finns, låt Antroparen göra steget i webbläsaren, eller kör steget på Antroparens dator. Skriv ned i `feedback-till-mallen.md` vad som inte gick.
 - **Det här kräver Antroparens dator (Remote Control):** att skapa ett nytt repo (`gh api user/repos` och `gh repo create` svarar ofta 403 i molnet) och bilder med `antrop-bild` (tjänsten känner inte igen molnets GitHub-inloggning). Starta en Remote Control-session på Antroparens Mac för just det steget och fortsätt sedan i molnet. Finns ingen dator att nå: bygg vidare med platshållarbilder och säg i rapporten vad som väntar.
-- **Vercel utan deploy:** skapar Vercel-MCP:ns `create_git_project` projektet men startar ingen deploy (också när den svarar med ett fel), starta den med `create_deployment`: `name` och `project` som projektet, `gitSource` med `type: "github"`, `org`, `repo` och `ref: "main"`, och `target: "production"`. Kolla sedan med `get_deployment` att den blev klar.
 - **Skärmdumpar** med `npm run screenshots` använder den förinstallerade Chromium, och `--safari` laddar ner WebKit. Innehåll från ett CMS syns bara mot den publicerade länken (`--url`). **Eget testskript med Playwright:** starta webbläsaren med `launchBrowser()` från `scripts/lib/browser.mjs`, inte direkt med `chromium.launch()`, som faller med "Executable doesn't exist" i molnet.
 - **Miljövariabler i molnmiljön** läses bara in när en tråd startar. En nyckel som lagts till under tiden syns först i nästa tråd.
 

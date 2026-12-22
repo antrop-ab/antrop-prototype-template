@@ -2,7 +2,7 @@
 
 Mallen har AI SDK (`ai`, `@ai-sdk/react`), AI Elements och Vercel AI Gateway. Ett fungerande exempel finns i `app/exempel/chatt/page.tsx` och `app/api/chat/route.ts`.
 
-**API:et ändras ofta.** Läs `node_modules/ai/docs/` (till exempel `04-ai-sdk-ui` för `useChat` och `03-ai-sdk-core` för `generateText`) innan du skriver ny AI-kod. Skillen `ai-sdk` i Vercel-pluginen hjälper också.
+**API:et ändras ofta.** Läs `node_modules/ai/docs/` (till exempel `04-ai-sdk-ui` för `useChat` och `03-ai-sdk-core` för `generateText`) innan du skriver ny AI-kod.
 
 ## Modeller och nycklar
 

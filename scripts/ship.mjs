@@ -112,7 +112,7 @@ if (!existsSync(".github/workflows/publicera.yml")) {
   process.exit(2);
 }
 const url = await waitForActions();
-say(`\nKlart! ${branch === "main" ? "Länken att dela" : "Förhandsvisning av branchen (kräver inloggning på Vercel)"}:\n  ${url}`);
+say(`\nKlart! ${branch === "main" ? "Länken att dela" : "Förhandsvisning av branchen"}:\n  ${url}`);
 
 // ---------------------------------------------------------------------------
 
