@@ -1,6 +1,7 @@
 "use client"
 
 import { useChat } from "@ai-sdk/react"
+import type { UIMessage } from "ai"
 import { Sparkles } from "lucide-react"
 import Link from "next/link"
 
@@ -21,6 +22,7 @@ import {
 } from "@/components/ai-elements/prompt-input"
 import { Shimmer } from "@/components/ai-elements/shimmer"
 import { Suggestion, Suggestions } from "@/components/ai-elements/suggestion"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 
 // Exempel på en AI-funktion. Servern ligger i app/api/chat/route.ts.
@@ -31,7 +33,7 @@ const suggestions = [
 ]
 
 export default function ChatExample() {
-  const { messages, sendMessage, status, stop, error } = useChat()
+  const { messages, sendMessage, status, stop, error } = useChat<UIMessage<{ example?: boolean }>>()
   const busy = status === "submitted" || status === "streaming"
 
   return (
@@ -62,6 +64,7 @@ export default function ChatExample() {
             messages.map((message) => (
               <Message key={message.id} from={message.role}>
                 <MessageContent>
+                  {message.metadata?.example && <Badge variant="secondary">Exempelsvar, AI är inte kopplad</Badge>}
                   {message.parts.map((part, i) =>
                     part.type === "text" ? (
                       <MessageResponse key={`${message.id}-${i}`}>{part.text}</MessageResponse>
@@ -74,7 +77,7 @@ export default function ChatExample() {
           {status === "submitted" && <Shimmer>Tänker …</Shimmer>}
           {error && (
             <p role="alert" className="text-destructive">
-              Något gick fel. Är AI Gateway kopplad? Kör <code>npm run env</code> och starta om.
+              AI:n kunde inte svara. Försök igen.
             </p>
           )}
         </ConversationContent>
